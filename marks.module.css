@@ -1,0 +1,27 @@
+.working {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+}
+.working i {
+	inline-size: 5px;
+	block-size: 5px;
+	background: var(--sova-paper-3);
+}
+.working i[data-on] {
+	background: var(--sova-bay);
+}
+.working i[data-lit] {
+	background: var(--sova-work-d);
+}
+.mark {
+	display: inline-block;
+	inline-size: 9px;
+	block-size: 9px;
+	background: var(--sova-blush);
+}
+.mark[data-session-mark="failed"] {
+	background: var(--sova-need-d);
+}

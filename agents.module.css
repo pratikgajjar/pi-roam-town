@@ -1,0 +1,387 @@
+/* The board and the agent panel, from Sova's Agents.module.css and AgentPanel.module.css: flat fills, no borders. */
+.board {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+	background: var(--sova-paper);
+	color: var(--sova-ink);
+	container: sova-board / inline-size;
+}
+.head {
+	position: relative;
+	padding: 16px 24px 8px;
+}
+.titles {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+.titles h1 {
+	margin: 0;
+	font: 700 22px / 1.2 var(--sova-display);
+	letter-spacing: -0.02em;
+}
+.titles span {
+	color: var(--sova-ink-3);
+	font: 500 11px / 1.4 var(--sova-mono);
+}
+.tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin-block-start: 12px;
+}
+.tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.tabs button,
+.new,
+.more {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 32px;
+	padding-inline: 12px;
+	border: 0;
+	background: var(--sova-paper-2);
+	color: var(--sova-ink-2);
+	font: 600 12.5px / 1 var(--semantic-font-family-ui);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.tabs button:hover,
+.more:hover {
+	background: var(--sova-paper-3);
+	color: var(--sova-ink);
+}
+.tabs button[aria-pressed="true"],
+.new {
+	background: var(--sova-ink);
+	color: var(--sova-paper);
+}
+.tabs button span {
+	font: 500 11px / 1 var(--sova-mono);
+}
+.tabs i {
+	inline-size: 8px;
+	block-size: 8px;
+	background: var(--sova-ink-3);
+}
+.tabs [data-state="needs"] i {
+	background: var(--sova-blush);
+}
+.tabs [data-state="working"] i {
+	background: var(--sova-bay);
+}
+.tools input {
+	flex: 1 1 16rem;
+	min-inline-size: 0;
+	max-inline-size: 28rem;
+	min-block-size: 32px;
+	padding-inline: 12px;
+	border: 0;
+	border-radius: 0;
+	background: var(--sova-paper-2);
+	color: var(--sova-ink);
+	font: 400 12.5px / 1.4 var(--semantic-font-family-ui);
+}
+.tools input::placeholder {
+	color: var(--sova-ink-3);
+}
+.board :is(a, button, input):focus-visible,
+.panel a:focus-visible {
+	outline: 2px solid var(--sova-work-d);
+	outline-offset: 2px;
+}
+.body {
+	position: relative;
+	flex: 1;
+	min-block-size: 0;
+	overflow: hidden auto;
+	padding: 8px 24px 32px;
+}
+.body p {
+	margin: 16px 0;
+	color: var(--sova-ink-2);
+	font: 400 14px / 1.4 var(--semantic-font-family-ui);
+}
+.body h2 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 20px 0 8px;
+	font: 600 11px / 1 var(--sova-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+.body h2 span {
+	padding: 6px 8px;
+	background: var(--sova-paper-3);
+	color: var(--sova-ink-2);
+}
+.body h2::after {
+	content: "";
+	flex: 1;
+	block-size: 2px;
+	background: var(--sova-ink-2);
+}
+.more {
+	margin-block-start: 16px;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+	gap: 16px;
+}
+.card {
+	--k: var(--sova-bay);
+	position: relative;
+	display: grid;
+	grid-template-columns: 60px minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr) auto;
+	column-gap: 12px;
+	block-size: 156px;
+	padding: 22px 16px 12px;
+	border-block-start: 0;
+	background: linear-gradient(var(--k) 8px, var(--sova-card) 8px);
+	color: var(--sova-ink);
+	text-decoration: none;
+}
+.card[data-state="needs"] {
+	--k: var(--sova-blush);
+}
+.card:hover {
+	background: linear-gradient(var(--k) 8px, var(--sova-paper-3) 8px);
+}
+.card[data-state="done"] {
+	background: var(--sova-done);
+	color: var(--sova-done-fg);
+}
+.card[data-state="done"]:hover {
+	filter: brightness(1.12);
+}
+.piece {
+	padding-block-start: 4px;
+}
+.text {
+	display: grid;
+	align-content: start;
+	gap: 3px;
+	min-inline-size: 0;
+}
+.name,
+.detail {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow-wrap: anywhere;
+}
+.name {
+	font: 700 14px / 1.25 var(--sova-display);
+	letter-spacing: -0.01em;
+}
+.place {
+	overflow: hidden;
+	color: var(--sova-ink-2);
+	font: 400 12.5px / 1.35 var(--semantic-font-family-ui);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.detail {
+	color: var(--sova-need-d);
+	font: 500 11px / 1.4 var(--sova-mono);
+}
+.foot {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	color: var(--sova-ink-3);
+	font: 500 11px / 1 var(--sova-mono);
+}
+.card[data-state="done"] :is(.place, .foot) {
+	color: var(--sova-done-fg-2);
+}
+.chip {
+	padding: 6px 8px;
+	background: var(--sova-work-t);
+	color: var(--sova-work-d);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.card[data-state="needs"] .chip {
+	background: var(--sova-need-t);
+	color: var(--sova-need-d);
+}
+.card[data-state="done"] .chip {
+	background: var(--sova-done-fg);
+	color: #2f3a45;
+}
+
+.panel {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 8px;
+	block-size: 100%;
+	min-block-size: 0;
+	overflow: hidden auto;
+}
+.panelHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: var(--sova-ink-3);
+	font: 600 11px / 1 var(--sova-mono);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+.panelHead a {
+	padding: 7px 8px;
+	background: var(--sova-paper-3);
+	color: var(--sova-ink-2);
+	letter-spacing: 0;
+	text-decoration: none;
+	text-transform: none;
+}
+.line {
+	display: grid;
+	flex: none;
+	grid-template-columns: 54px minmax(0, 1fr);
+	align-items: center;
+	gap: 12px;
+	padding: 8px;
+	background: var(--sova-card);
+	color: var(--sova-ink);
+	text-decoration: none;
+}
+.line:hover {
+	background: var(--sova-paper-3);
+}
+.line[aria-current="page"] {
+	background: var(--sova-work-t);
+}
+.lineText {
+	display: grid;
+	gap: 1px;
+	min-inline-size: 0;
+}
+.lineText > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.lineText b {
+	font: 600 12.5px / 1.3 var(--sova-display);
+}
+.lineText span {
+	color: var(--sova-ink-2);
+	font: 400 11px / 1.4 var(--semantic-font-family-ui);
+}
+.lineText em {
+	color: var(--sova-work-d);
+	font-style: normal;
+	font-weight: 600;
+}
+.line[data-state="needs"] em {
+	color: var(--sova-need-d);
+}
+.line[data-state="done"] em {
+	color: var(--sova-ink-3);
+	font-weight: 400;
+}
+.lineText code {
+	color: var(--sova-work-d);
+	font: 500 11px / 1.4 var(--sova-mono);
+}
+
+@container sova-board (width < 520px) {
+	.head {
+		padding: 12px 12px 8px;
+	}
+	.body {
+		padding: 8px 12px 24px;
+	}
+}
+
+/* Needs you: one wide card per session, a blush bar with four blocks at its start. */
+.needs {
+	display: block;
+}
+.need {
+	display: grid;
+	margin-block-end: 12px;
+	grid-template-columns: 40px minmax(0, 1fr);
+	background: var(--sova-card);
+}
+.needBar {
+	display: grid;
+	align-content: start;
+	justify-items: center;
+	gap: 4px;
+	padding-block-start: 12px;
+	background: var(--sova-blush);
+}
+.needBar i {
+	inline-size: 14px;
+	block-size: 14px;
+	background: #2f3a45;
+}
+.needText {
+	display: grid;
+	justify-items: start;
+	gap: 10px;
+	min-inline-size: 0;
+	padding: 12px 24px 16px;
+}
+.needText > div {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.needText > div > span {
+	padding: 5px 8px;
+	background: var(--sova-paper-3);
+	color: var(--sova-ink-2);
+	font: 500 11px / 1.2 var(--sova-mono);
+}
+.needText > div > span[data-tone="need"] {
+	background: var(--sova-need-t);
+	color: var(--sova-need-d);
+}
+.needText h2 {
+	display: block;
+	margin: 0;
+	font: 700 19px / 1.3 var(--sova-display);
+	letter-spacing: -0.01em;
+	text-transform: none;
+	overflow-wrap: anywhere;
+}
+.needText h2::after {
+	content: none;
+}
+.needText p {
+	margin: 0;
+}
+.needText a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 28px;
+	padding-inline: 12px;
+	background: var(--sova-ink);
+	color: var(--sova-paper);
+	font: 600 12.5px / 1 var(--semantic-font-family-ui);
+	text-decoration: none;
+}

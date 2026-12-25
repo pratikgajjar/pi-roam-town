@@ -1,0 +1,34 @@
+/* The serving account in the composer's footer row, before the pickers. */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-inline-size: 100%;
+	color: var(--sova-ink-2);
+	font: 500 11px / 1.4 var(--sova-mono);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.chip:hover {
+	color: var(--sova-ink);
+}
+.chip i {
+	flex: none;
+	inline-size: 7px;
+	block-size: 7px;
+	background: var(--sova-mint);
+}
+.chip span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chip b {
+	color: var(--sova-mint-d);
+	font-weight: 600;
+}
+.chip[data-low] i {
+	background: var(--sova-blush);
+}
+.chip[data-low] b {
+	color: var(--sova-need-d);
+}

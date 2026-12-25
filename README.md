@@ -1,0 +1,46 @@
+# Fogtown
+
+A San Francisco look for [Pi Roam](https://pi.dev), a board that puts the agents that need you first, and **Auto**, one model over the accounts you signed in to.
+
+![A session in Fogtown](docs/session.png)
+
+## Install
+
+```sh
+pi-roam plugin install npm:pi-roam-fogtown
+```
+
+Or **Add plugin** on the Plugins page. Turn it off there and Pi Roam looks as it did.
+
+## What you get
+
+- **Look:** flat pastels, day and night, the bridge in the top bar and painted houses in the sidebar.
+- **Agents:** every session as a card, each with its own block piece. Those that need you come first (failed, or answered and not read), then working, then done.
+- **Agent panel:** your agents beside every page on a wide screen.
+- **Keys:** `n` switches day and night, `]` shows or hides the panel.
+
+## Auto
+
+Pick **Auto** (Claude Opus 5.6) or **Auto: Fable** (Claude Fable 5.2) in the model picker. Each message goes to the first of your accounts that offers the model; when one is at its limit, signed out or down, the next takes over. The composer shows which account is used and, for a Claude subscription, what is left of its limits. **System > Models** has the order, and turns accounts on and off.
+
+![The Models page](docs/models.png)
+
+Before you use it:
+
+- **It may use accounts that bill per token.** Every signed-in account that offers the model counts, API keys and gateways too. Turn off those you don't want under System > Models.
+- **It may be your default.** Where Pi Roam has no default model set, it can offer Auto for new sessions. Set your own in Session defaults.
+- **Claude subscriptions:** Pi Roam signs in to them, and Auto sends requests with those logins. [Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) say subscription login is meant for Claude Code and its own apps, and restrict other apps' use of it. Whether to use yours here is your decision; an API key is the way Anthropic names for other tools.
+- **What it reads:** while a session is live, each Claude subscription's email, plan and limits, from Anthropic, about every 5 minutes, also when you don't use Auto. They are kept in your Pi and sent nowhere else. Those addresses aren't documented by Anthropic and may change.
+
+[`ROUTER.md`](ROUTER.md) has the rules in full.
+
+## Develop
+
+```sh
+npm install --ignore-scripts
+npm run format && npm run check && npm test
+```
+
+## Licence
+
+MIT. The fonts (IBM Plex Mono, Space Grotesk) are under the SIL Open Font License 1.1, in `fonts/`. Not affiliated with Anthropic or Earendil.

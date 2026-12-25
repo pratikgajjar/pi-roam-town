@@ -1,0 +1,188 @@
+/* Sova's look over Pi Roam's own tokens: San Francisco pastels on flat paper, day and night, from Sova's
+ * web/src/ds/tokens.css. Every colour is a light-dark() pair, so it follows the person's theme (the page's
+ * color-scheme). Unlayered and `:root:root`, so it wins over the brand's tokens in each of their schemes. */
+
+@font-face {
+	font-family: "IBM Plex Mono";
+	font-weight: 400;
+	font-display: swap;
+	src: url("./fonts/plex-mono-400.woff2") format("woff2");
+}
+@font-face {
+	font-family: "IBM Plex Mono";
+	font-weight: 500 700;
+	font-display: swap;
+	src: url("./fonts/plex-mono-500.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Space Grotesk";
+	font-weight: 400 500;
+	font-display: swap;
+	src: url("./fonts/space-grotesk-500.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Space Grotesk";
+	font-weight: 550 700;
+	font-display: swap;
+	src: url("./fonts/space-grotesk-700.woff2") format("woff2");
+}
+
+:root:root:root {
+	/* The seven pastels, one per piece. */
+	--sova-sky: #bfe3ec;
+	--sova-butter: #f6dc9c;
+	--sova-bay: #a7c8e2;
+	--sova-mint: #c6e0cf;
+	--sova-lav: #d8cfea;
+	--sova-blush: #f4b6ae;
+	--sova-peach: #f7c9a4;
+	/* Paper, ink and the card. */
+	--sova-paper: light-dark(#f8f7f3, #1e252d);
+	--sova-paper-2: light-dark(#eef1ef, #26303a);
+	--sova-paper-3: light-dark(#e1e6e5, #34404b);
+	--sova-card: light-dark(#ffffff, #26303a);
+	--sova-ink: light-dark(#2f3a45, #eef1f3);
+	--sova-ink-2: light-dark(#56626e, #b9c3cc);
+	--sova-ink-3: light-dark(#5a6570, #9aa6b2);
+	--sova-line: light-dark(#e4e8e7, #2e3843);
+	/* Roles: deep text and a tint for a soft fill. */
+	--sova-need-d: light-dark(#9c463c, #f4b6ae);
+	--sova-need-t: light-dark(#fcebe8, #4a3436);
+	--sova-work-d: light-dark(#39678a, #a7c8e2);
+	--sova-work-t: light-dark(#e8f1f8, #253a4c);
+	--sova-wait-d: light-dark(#7a5d1a, #f6dc9c);
+	--sova-wait-t: light-dark(#fcf4df, #463f2c);
+	--sova-mint-d: light-dark(#376c4d, #c6e0cf);
+	--sova-mint-t: light-dark(#e6f2ea, #2c3e35);
+	--sova-done: light-dark(#2f3a45, #161c22);
+	--sova-done-fg: #f8f7f3;
+	--sova-done-fg-2: #b9c3cc;
+	--sova-done-piece: #c3cbd1;
+	--sova-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+	--sova-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+	/* Pi Roam's tokens. */
+	--semantic-font-family-ui:
+		-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+	--semantic-font-family-prose: var(--semantic-font-family-ui);
+	--semantic-font-family-code: var(--sova-mono);
+	/* Sova's sizes: 14px text, 12.5px beside it, 11px notes, a 56px bar. */
+	--primitive-dimension-font-size-400: 0.875rem;
+	--primitive-dimension-font-size-300: 0.78125rem;
+	--primitive-dimension-font-size-200: 0.6875rem;
+	--primitive-dimension-font-size-500: 1rem;
+	--primitive-dimension-font-size-600: 1.1875rem;
+	--semantic-dimension-size-top-navigation: 3.5rem;
+	--semantic-dimension-radius-small: 0;
+	--semantic-dimension-radius-medium: 0;
+	--semantic-dimension-radius-large: 0;
+	--semantic-dimension-radius-default: 0;
+
+	--semantic-color-background-canvas: var(--sova-paper);
+	--semantic-color-background-surface: var(--sova-paper-2);
+	--semantic-color-background-skeleton: var(--sova-paper-3);
+	--semantic-color-background-activity: var(--sova-paper-2);
+	--semantic-color-background-fill-secondary: var(--sova-paper-2);
+	--semantic-color-background-fill-secondary-hover: var(--sova-paper-3);
+	--semantic-color-background-fill-secondary-active: var(--sova-paper-3);
+	--semantic-color-background-fill-secondary-information: var(--sova-work-t);
+	--semantic-color-background-fill-secondary-negative: var(--sova-need-t);
+	--semantic-color-background-fill-secondary-positive: var(--sova-mint-t);
+	--semantic-color-background-fill-secondary-warning: var(--sova-wait-t);
+	--semantic-color-background-fill-primary: var(--sova-ink);
+	--semantic-color-background-fill-primary-hover: color-mix(in srgb, var(--sova-ink) 88%, var(--sova-paper));
+	--semantic-color-background-fill-primary-active: color-mix(in srgb, var(--sova-ink) 78%, var(--sova-paper));
+	--semantic-color-text-on-primary-fill: var(--sova-paper);
+	--semantic-color-background-fill-selected: var(--sova-work-d);
+	--semantic-color-background-fill-ghost-hover: light-dark(rgb(47 58 69 / 0.06), rgb(255 255 255 / 0.06));
+	--semantic-color-background-fill-ghost-active: light-dark(rgb(47 58 69 / 0.12), rgb(255 255 255 / 0.12));
+	--semantic-color-background-fill-ghost-neutral-hover: light-dark(rgb(47 58 69 / 0.06), rgb(255 255 255 / 0.06));
+	--semantic-color-background-fill-ghost-neutral-active: light-dark(rgb(47 58 69 / 0.1), rgb(255 255 255 / 0.1));
+
+	--semantic-color-text-primary: var(--sova-ink);
+	--semantic-color-text-secondary: var(--sova-ink-2);
+	--semantic-color-text-link: var(--sova-work-d);
+	--semantic-color-text-information: var(--sova-work-d);
+	--semantic-color-text-negative: var(--sova-need-d);
+	--semantic-color-text-positive: var(--sova-mint-d);
+	--semantic-color-text-warning: var(--sova-wait-d);
+	--semantic-color-text-on-secondary-fill: var(--sova-ink);
+	--semantic-color-text-on-secondary-fill-information: var(--sova-work-d);
+	--semantic-color-text-on-secondary-fill-negative: var(--sova-need-d);
+	--semantic-color-text-on-secondary-fill-positive: var(--sova-mint-d);
+	--semantic-color-text-on-secondary-fill-warning: var(--sova-wait-d);
+
+	--semantic-color-border-secondary: var(--sova-line);
+	--semantic-color-border-edge: var(--sova-line);
+	--semantic-color-focus-ring: var(--sova-work-d);
+	--semantic-color-focus-halo: color-mix(in srgb, var(--sova-work-d) 60%, transparent);
+	--semantic-shadow-popup: light-dark(0 24px 60px rgb(47 58 69 / 0.18), 0 24px 60px rgb(0 0 0 / 0.4));
+}
+
+::selection {
+	background: color-mix(in srgb, var(--sova-bay) 55%, transparent);
+}
+
+/* Display type for headings. */
+:is(h1, h2, h3) {
+	font-family: var(--sova-display);
+	letter-spacing: -0.01em;
+}
+
+/* The sidebar: a slightly deeper paper with no frame line, the menu on top, the Painted Ladies at its foot. */
+[data-coding-sidebar] {
+	border-inline-end-color: transparent;
+	background: var(--sova-paper-2);
+}
+[data-coding-sidebar]:not([data-collapsed]) {
+	background-image: url("./ladies.svg");
+	background-repeat: no-repeat;
+	background-position: left 12px bottom 40px;
+}
+[data-coding-sidebar]:not([data-collapsed], [style*="--rail-width"]) {
+	inline-size: 232px;
+}
+/* The menu comes before New and the sessions it heads; it spans the sidebar, the rows keep their inset. */
+[data-coding-browse] {
+	display: contents;
+}
+[data-coding-section="pratik.fogtown.nav"] {
+	order: -1;
+	margin-inline: calc(-1 * var(--rail-inset, 0px));
+}
+/* On a desktop the bar's ⌘K is Search, and the menu has the Inbox and Settings: once is enough. */
+@media (width >= 48rem) {
+	[data-coding-sidebar] [data-coding-rail-actions] > :nth-child(2),
+	[data-coding-sidebar]:not([data-collapsed])
+		:is([data-coding-inbox-entry], [data-coding-pi-settings], [data-coding-pi-mark]) {
+		display: none;
+	}
+}
+[data-coding-rail-foot] {
+	border-block-start-color: transparent;
+}
+[data-coding-splitter]:not(:hover, :focus-visible, :active)::before,
+[data-coding-splitter]:not(:hover, :focus-visible, :active)::after {
+	border-color: transparent;
+	background: transparent;
+}
+/* The picked row: paper, and a bar in the session pastel at its start. */
+[data-coding-sidebar] :has(> [data-coding-row][data-active]) {
+	background: var(--sova-paper);
+	box-shadow: inset 6px 0 0 var(--sova-mint);
+}
+[data-coding-session-time] {
+	font-family: var(--sova-mono);
+	font-size: 11px;
+}
+
+/* The composer: a flat card with no frame; the focus draws a bay bar at its start. */
+[data-composer] [data-composer-field] {
+	border-color: transparent;
+	background: var(--sova-card);
+}
+[data-composer] [data-composer-field]:focus-within {
+	border-color: transparent;
+	outline: none;
+	box-shadow: inset 4px 0 0 var(--sova-bay);
+}

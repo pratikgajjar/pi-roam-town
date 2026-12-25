@@ -1,0 +1,309 @@
+/* Sova's frame (web/src/app/Shell.module.css) around Pi Roam's: a 56px bar, a 232px sidebar, a 300px agent panel. The
+ * parts are fixed beside the main area, which leaves them their room by its margins below. */
+:root {
+	--sova-bar: calc(
+		var(--titlebar-area-y, 0px) +
+		max(44px, var(--titlebar-area-height, var(--semantic-dimension-size-top-navigation)))
+	);
+	--sova-side: 232px;
+	--sova-rail: 300px;
+	--sova-head: 76px;
+}
+/* The bar has no frame line; the sky shows through it. */
+[data-frame] > header[data-top-bar="desktop"] {
+	padding-left: max(16px, var(--titlebar-area-x, 0px));
+	border-block-end-color: transparent;
+	background: none;
+}
+[data-frame] > header[data-top-bar="phone"] {
+	border-block-end-color: transparent;
+}
+
+.shell {
+	display: contents;
+}
+:is(.sky, .side, .head, .rail) {
+	position: fixed;
+	z-index: 0;
+}
+/* A page that takes the whole window (no bar) gets none of it. */
+[data-frame][data-area="page"] ~ .shell {
+	display: none;
+}
+
+.sky {
+	--sf-light: light-dark(#ffffff, #fff4c8);
+	--sf-shore: light-dark(#e8f1f8, #34506a);
+	--sf-steel: #e9967a;
+	--sf-cable: #f4c9b8;
+	--sf-fog: light-dark(#e6ebea, #2a333d);
+	--sf-road: light-dark(#b9c1c7, #55606b);
+	--sf-water: light-dark(#a7c8e2, #3e5c78);
+	--sf-land: light-dark(#c6e0cf, #3f5a4b);
+	--sf-grass: light-dark(#a9cdb6, #4e6e5b);
+	--sf-tree: light-dark(#7fa48e, #2f4a3b);
+	--sf-trunk: light-dark(#9c8478, #5b4a45);
+	--sf-line: light-dark(#f6dc9c, #8a7a4a);
+	--sf-cloud: light-dark(#e4ebef, #2c3742);
+	inset-block-start: 0;
+	inset-inline-end: 340px;
+	display: flex;
+	align-items: flex-start;
+	gap: 24px;
+	block-size: var(--sova-bar);
+	overflow: hidden;
+	opacity: 0.6;
+	pointer-events: none;
+}
+.cloud {
+	margin-block-start: 8px;
+	animation: drift 24s linear infinite alternate;
+}
+.cloud + .cloud {
+	margin-block-start: 34px;
+	animation-duration: 30s;
+	animation-direction: alternate-reverse;
+}
+@keyframes drift {
+	from {
+		transform: translateX(-24px);
+	}
+	to {
+		transform: translateX(24px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.cloud {
+		animation: none;
+	}
+}
+
+.session > svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.headText span {
+	color: var(--sova-ink-2);
+	font: 400 12.5px / 1.4 var(--semantic-font-family-ui);
+}
+
+/* --- the bar's pieces --- */
+.pirate {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 40px;
+	block-size: 40px;
+}
+.pulse {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-block-size: 28px;
+	color: var(--sova-ink-2);
+	font: 500 13px / 1 var(--sova-mono);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.pulse:hover,
+.pulse b {
+	color: var(--sova-ink);
+}
+.pulse b {
+	font-weight: 600;
+}
+.pulse em {
+	color: var(--sova-need-d);
+	font-style: normal;
+}
+.strip {
+	display: inline-flex;
+}
+.strip i {
+	inline-size: 10px;
+	block-size: 8px;
+	background: var(--sova-bay);
+}
+.strip i[data-lit] {
+	background: var(--sova-sky);
+}
+.strip i[data-needs] {
+	background: var(--sova-blush);
+}
+.strip i[data-idle] {
+	background: var(--sova-paper-3);
+}
+.end {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 14px;
+}
+.end > button {
+	display: grid;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--sova-ink-3);
+	cursor: pointer;
+}
+.end > button:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	color: var(--sova-ink);
+}
+.keys > button {
+	min-block-size: 28px;
+	padding: 0 8px;
+	background: var(--sova-paper-2);
+	color: var(--sova-ink-2);
+	font: 600 11px / 1 var(--sova-mono);
+}
+.keys button > :has(> svg) {
+	display: none;
+}
+.me {
+	display: grid;
+	place-items: center;
+	inline-size: 32px;
+	block-size: 32px;
+	background: var(--sova-ink);
+	color: var(--sova-paper);
+	font: 700 14px / 1 var(--sova-display);
+	text-decoration: none;
+}
+:is(.pirate, .pulse, .me, .end > button, .side a):focus-visible {
+	outline: 2px solid var(--sova-work-d);
+	outline-offset: 2px;
+}
+
+/* --- the sidebar of the pages that bring none --- */
+.side {
+	inset-block: var(--sova-bar) 0;
+	inset-inline-start: 0;
+	inline-size: var(--sova-side);
+	overflow: hidden auto;
+	padding-block-end: 84px;
+	background: var(--sova-paper-2) url("./ladies.svg") no-repeat left 12px bottom 0;
+	scrollbar-width: none;
+}
+:root:has([data-coding-sidebar]) .side {
+	display: none;
+}
+.session {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-block-size: 32px;
+	padding: 0 14px 0 20px;
+	color: var(--sova-ink-2);
+	font: 400 13px / 1.3 var(--semantic-font-family-ui);
+	text-decoration: none;
+}
+.session:hover {
+	background: var(--sova-paper);
+	color: var(--sova-ink);
+}
+.session > span:first-of-type {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.session > span + span {
+	flex: none;
+	font: 500 11px / 1 var(--sova-mono);
+}
+
+/* --- the agent panel --- */
+.rail {
+	inset-block: var(--sova-bar) 0;
+	inset-inline-end: 0;
+	inline-size: var(--sova-rail);
+	padding: 16px;
+	background: var(--sova-paper-2);
+}
+
+/* --- the head over an open session --- */
+.head {
+	inset-block-start: var(--sova-bar);
+	inset-inline: var(--sova-side) 0;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	block-size: var(--sova-head);
+	padding-inline: 24px;
+	background: var(--sova-paper);
+	color: var(--sova-ink);
+}
+.headText {
+	display: grid;
+	gap: 6px;
+	min-inline-size: 0;
+}
+.headText > div {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-inline-size: 0;
+}
+.headText h1 {
+	overflow: hidden;
+	margin: 0;
+	font: 700 22px / 1.2 var(--sova-display);
+	letter-spacing: -0.02em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.headText code {
+	flex: none;
+	color: var(--sova-ink-3);
+	font: 500 11px / 1.4 var(--sova-mono);
+}
+.headText .state {
+	padding: 4px 8px;
+	background: var(--sova-ink);
+	color: var(--sova-paper);
+	font: 600 11px / 1.2 var(--sova-mono);
+}
+.headText .state[data-state="working"] {
+	background: var(--sova-work-t);
+	color: var(--sova-work-d);
+}
+.headText .state[data-state="needs"] {
+	background: var(--sova-need-t);
+	color: var(--sova-need-d);
+}
+
+/* --- the room the main area leaves them --- */
+[data-frame]:has(~ .shell .head) > main [data-coding-sidebar] ~ :not([role="separator"]) {
+	margin-block-start: var(--sova-head);
+}
+@media (width >= 48rem) {
+	[data-frame][data-area="main"]:not(:has([data-coding-sidebar])):has(~ .shell) > main {
+		margin-inline-start: var(--sova-side);
+	}
+}
+@media (width >= 1100px) {
+	[data-frame][data-area="main"]:has(~ .shell .rail) > main {
+		margin-inline-end: var(--sova-rail);
+	}
+	.shell:has(.rail) .head {
+		inset-inline-end: var(--sova-rail);
+	}
+}
+@media (width < 1100px) {
+	.rail,
+	.panelButton,
+	.sky {
+		display: none;
+	}
+}
+@media (width < 1280px) {
+	.cloud {
+		display: none;
+	}
+}
