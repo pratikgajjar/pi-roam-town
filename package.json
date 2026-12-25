@@ -11,16 +11,6 @@
 	"license": "MIT",
 	"author": "Pratik Gajjar",
 	"type": "module",
-	"files": [
-		"*.ts",
-		"*.tsx",
-		"*.css",
-		"*.svg",
-		"fonts",
-		"plugin.json",
-		"CHANGELOG.md",
-		"ROUTER.md"
-	],
 	"exports": {
 		"./contract": "./contract.ts"
 	},
