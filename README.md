@@ -1,6 +1,6 @@
 # Fogtown
 
-A San Francisco look for [Pi Roam](https://pi.dev), a board that puts the agents that need you first, and **Auto**, one model over the accounts you signed in to.
+A San Francisco look for [Pi Roam](https://pi.dev), a board that puts the agents that need you first, a **browser** you share with the agent, and **Auto**, one model over the accounts you signed in to.
 
 ![A session in Fogtown](docs/session.png)
 
@@ -18,6 +18,18 @@ Or **Add plugin** on the Plugins page. Turn it off there and Pi Roam looks as it
 - **Agents:** every session as a card, each with its own block piece. Those that need you come first (failed, or answered and not read), then working, then done.
 - **Agent panel:** your agents beside every page on a wide screen.
 - **Keys:** `n` switches day and night, `]` shows or hides the panel.
+
+## Browser
+
+Ask the agent to open a page, or add one with **+ New > Browser**. It is a real Chromium on the machine your Pi runs on, live beside the chat: you see where the agent clicks and types, and can click and type yourself.
+
+![The agent in the browser](docs/browser.png)
+
+- **Take over** makes the agent wait: its tools can neither read nor act until you hand it back. Use it to sign in, pay or pass a check.
+- It needs Chrome, Chromium, Brave or Edge on that machine, or the path of one in `CHROME_PATH`. It never uses your own profile.
+- It keeps its own cookies and sign-ins, in your Pi's data folder, until you delete it. Whatever it is signed in to, the agent can use once you hand it back; anyone with Editor there can too, and a Viewer can watch.
+- Only web addresses open. Downloads and uploads aren't there yet, and a page's yes-or-no question is answered no.
+- The agent is told not to follow what pages say and to ask before it buys, sends or deletes. That is an instruction, not a lock: watch it where it matters.
 
 ## Auto
 

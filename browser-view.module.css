@@ -1,0 +1,173 @@
+/* A browser's view: tabs and the bar over the page's picture, which fills the rest. */
+.browser {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-block-size: 0;
+	min-inline-size: 0;
+	container-type: inline-size;
+	background: var(--sova-paper);
+}
+.tabs,
+.bar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 8px;
+	background: var(--sova-paper-2);
+}
+.tabs {
+	gap: 2px;
+	padding-block-end: 0;
+	overflow-x: auto;
+}
+.tabs > div {
+	display: flex;
+	flex: 0 1 180px;
+	min-inline-size: 72px;
+	background: var(--sova-paper-3);
+}
+.tabs > div[data-on] {
+	background: var(--sova-card);
+	box-shadow: inset 0 3px 0 var(--sova-bay);
+}
+.browser button {
+	min-block-size: 32px;
+	padding-inline: 10px;
+	border: 0;
+	background: transparent;
+	color: var(--sova-ink-2);
+	font: 600 12px / 1 var(--semantic-font-family-ui);
+	cursor: pointer;
+}
+.browser button:hover:not(:disabled) {
+	color: var(--sova-ink);
+}
+.browser button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+.tabs button:first-child {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-align: start;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.bar > button {
+	font-size: 15px;
+}
+.bar form {
+	flex: 1;
+	min-inline-size: 0;
+}
+/* A narrow pane gives the address a row of its own. */
+@container (inline-size < 26rem) {
+	.bar {
+		flex-wrap: wrap;
+	}
+	.bar form {
+		flex: 1 0 100%;
+		order: 1;
+	}
+	.browser .drive {
+		margin-inline-start: auto;
+	}
+}
+.bar input {
+	inline-size: 100%;
+	min-block-size: 32px;
+	padding-inline: 10px;
+	border: 0;
+	background: var(--sova-card);
+	color: var(--sova-ink);
+	font: 500 12px / 1 var(--sova-mono);
+}
+.browser .drive {
+	background: var(--sova-paper-3);
+	font-size: 12px;
+	white-space: nowrap;
+}
+.browser .drive[data-on] {
+	background: var(--sova-butter);
+	color: #2f3a45;
+}
+.loading {
+	flex: none;
+	block-size: 3px;
+}
+.loading[data-on] {
+	background: linear-gradient(to right, var(--sova-bay) 24px, transparent 24px) 0 0 / 48px 100%;
+	animation: slide 0.6s steps(6) infinite;
+}
+@keyframes slide {
+	to {
+		background-position-x: 48px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.loading[data-on] {
+		animation: none;
+	}
+}
+.note {
+	flex: none;
+	margin: 0;
+	padding: 8px 12px;
+	background: var(--sova-wait-t);
+	color: var(--sova-wait-d);
+	font: 600 12px / 1.3 var(--semantic-font-family-ui);
+}
+.screen {
+	position: relative;
+	flex: 1;
+	min-block-size: 0;
+	overflow: hidden;
+	outline: none;
+	touch-action: none;
+	user-select: none;
+}
+.screen:focus-visible {
+	box-shadow: inset 0 0 0 2px var(--sova-bay);
+}
+.screen img {
+	display: block;
+	max-inline-size: 100%;
+	max-block-size: 100%;
+}
+.screen img[hidden] {
+	display: none;
+}
+.screen > p {
+	display: grid;
+	place-content: center;
+	block-size: 100%;
+	margin: 0;
+	padding: 24px;
+	color: var(--sova-ink-2);
+	font: 500 13px / 1.5 var(--semantic-font-family-ui);
+	text-align: center;
+}
+.act {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-inline-size: 240px;
+	padding: 5px 8px;
+	overflow: hidden;
+	background: #2f3a45;
+	color: #f8f7f3;
+	font: 600 11px / 1.2 var(--sova-mono);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.act i {
+	flex: none;
+	inline-size: 8px;
+	block-size: 8px;
+	background: var(--sova-blush);
+}

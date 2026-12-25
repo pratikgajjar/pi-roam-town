@@ -1,13 +1,16 @@
 // The page's side of the look: Sova's tokens over Pi Roam's, the marks as blocks, the Agents board, the pulse in the
 // title bar, "Agents" atop the coding rail and the agent panel beside a session.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
+import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import {
 	AppsIcon,
 	appView,
 	Components,
 	command,
 	componentOf,
+	PublicIcon,
 	pageHold,
+	Recommended,
 	thingPage,
 } from "@earendil-works/pi-roam/v1/web";
 import { HostNeedsSeparateBar, TitleBarView } from "@earendil-works/pi-roam/v1/web/chrome";
@@ -19,6 +22,8 @@ import { SovaApp } from "./agents-app.tsx";
 import { AgentsApp } from "./contract.ts";
 import "./look.module.css";
 import { boardRoute } from "./board-route.ts";
+import { Browser, BrowserView } from "./browser.ts";
+import { BROWSER_READ, BrowserScreen } from "./browser-view.tsx";
 import { BlockMark, BlocksWorking } from "./marks.tsx";
 import { messages } from "./messages.ts";
 import { Nav } from "./nav.tsx";
@@ -53,6 +58,21 @@ export default defineFacet((_host, self) => {
 	command(self, NightCommand);
 	command(self, PanelCommand);
 	pageHold(self, Shell);
+	thingPage(self, Browser, {
+		title: messages.message("browser"),
+		icon: PublicIcon,
+		views: [
+			{
+				id: BrowserView,
+				title: messages.message("browser"),
+				area: "main",
+				component: BrowserScreen,
+				read: BROWSER_READ,
+			},
+		],
+	});
+	// "+ New" in a session offers one.
+	self.contribute(Recommended, [{ place: SessionWorkspace, kinds: [Browser] }]);
 	// The router is configuration, as every model provider is: its page is the app's Models.
 	thingPage(self, Router, { title: messages.message("router"), icon: AppsIcon, views: [], configuration: true });
 });

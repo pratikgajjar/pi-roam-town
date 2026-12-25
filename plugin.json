@@ -3,6 +3,6 @@
 	"name": "pratik.fogtown",
 	"version": "0.1.0",
 	"title": "Fogtown",
-	"description": "A San Francisco look for Pi Roam, a board that puts the agents that need you first, and Auto: one model over the accounts you signed in to.",
+	"description": "A San Francisco look for Pi Roam, a board that puts the agents that need you first, a live browser you share with the agent, and Auto: one model over the accounts you signed in to.",
 	"icon": "apps"
 }

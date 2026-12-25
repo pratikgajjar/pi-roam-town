@@ -2,4 +2,4 @@
 
 ### Added
 
-- First version: the look, the Agents board, the agent panel, and Auto.
+- First version: the look, the Agents board, the agent panel, the shared browser, and Auto.
