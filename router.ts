@@ -1,4 +1,4 @@
-// The router (`pratik.fogtown.router`): a model provider of its own, one in Pi, whose models are routes over the
+// The router (`pratik.town.router`): a model provider of its own, one in Pi, whose models are routes over the
 // accounts signed in to Pi. Its setup is a person's; its holds and who served last come from the sessions' workers.
 import {
 	arr,
@@ -106,4 +106,4 @@ export const Router = sovaPlugin.thing("router", {
 export type RouterId = IdOf<typeof Router>;
 
 /** What its `info` names as its provider: no provider of pi-ai's. */
-export const ROUTER_TYPE = "fogtown-router" as ProviderTypeId;
+export const ROUTER_TYPE = "town-router" as ProviderTypeId;

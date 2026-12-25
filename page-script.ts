@@ -43,7 +43,7 @@ function read(limits: { text: number; elements: number }): PageReading {
 		.sort((a, b) => a[0] - b[0])
 		.map(([, each]) => each)
 		.slice(0, limits.elements);
-	world.fogtownElements = listed;
+	world.townElements = listed;
 	const line = (text: unknown, max: number) =>
 		String(text ?? "")
 			.replace(/\s+/g, " ")
@@ -103,7 +103,7 @@ function read(limits: { text: number; elements: number }): PageReading {
 }
 
 function spot(ref: number): Spot {
-	const each = (globalThis as any).fogtownElements?.[ref];
+	const each = (globalThis as any).townElements?.[ref];
 	if (!each?.isConnected) return { gone: true };
 	each.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
 	const box = each.getBoundingClientRect();
@@ -126,7 +126,7 @@ function spot(ref: number): Spot {
 
 /** Puts the caret in a numbered field, its text selected so typing replaces it. */
 function focus(ref: number): string | null {
-	const each = (globalThis as any).fogtownElements?.[ref];
+	const each = (globalThis as any).townElements?.[ref];
 	if (!each?.isConnected) return "gone";
 	each.focus();
 	if (typeof each.select === "function") each.select();
@@ -137,7 +137,7 @@ function focus(ref: number): string | null {
 
 /** Chooses a list's option by its text or its value. */
 function choose(ref: number, option: string): string | null {
-	const each = (globalThis as any).fogtownElements?.[ref];
+	const each = (globalThis as any).townElements?.[ref];
 	if (!each?.isConnected) return "gone";
 	if (each.tagName !== "SELECT") return "not a list";
 	const found = [...each.options].find((one: any) => one.text.trim() === option || one.value === option);

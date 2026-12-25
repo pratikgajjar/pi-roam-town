@@ -146,7 +146,7 @@
 [data-coding-browse] {
 	display: contents;
 }
-[data-coding-section="pratik.fogtown.nav"] {
+[data-coding-section="pratik.town.nav"] {
 	order: -1;
 	margin-inline: calc(-1 * var(--rail-inset, 0px));
 }

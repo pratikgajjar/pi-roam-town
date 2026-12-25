@@ -1,4 +1,4 @@
-// The agent's hands in a browser (`pratik__fogtown__browser`): each tool opens the browser for its call, as the agents,
+// The agent's hands in a browser (`pratik__town__browser`): each tool opens the browser for its call, as the agents,
 // and answers the page as it is after the step.
 import {
 	agentTool,

@@ -53,7 +53,7 @@ async function said<T>(work: Promise<T>): Promise<T> {
 }
 
 export function serveBrowser(host: FacetHost<PiRoamPrincipal>): void {
-	const folderOf = (dataDir: string, browser: BrowserId) => join(dataDir, "fogtown-browsers", String(browser));
+	const folderOf = (dataDir: string, browser: BrowserId) => join(dataDir, "town-browsers", String(browser));
 	host.serve(
 		Live,
 		({ browser }, self) => {

@@ -44,7 +44,7 @@ it(
 		}).listen(0, "127.0.0.1");
 		await new Promise((resolve) => server.once("listening", resolve));
 		const home = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
-		const folder = await mkdtemp(join(tmpdir(), "fogtown-"));
+		const folder = await mkdtemp(join(tmpdir(), "town-"));
 		let pictures = 0;
 		const acts: string[] = [];
 		let kept = "";

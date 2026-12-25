@@ -173,7 +173,7 @@ export function BrowserScreen({ held }: ThingViewProps<typeof Browser, typeof BR
 	const blank = page.url === "" || page.url === "about:blank";
 	const spot = act === undefined || size.current.width === 0 ? undefined : act;
 	return (
-		<div className={styles.browser} data-fogtown-browser={page.status}>
+		<div className={styles.browser} data-town-browser={page.status}>
 			{page.tabs.length < 2 ? null : (
 				<div className={styles.tabs}>
 					{page.tabs.map(({ id, title, active }) => (

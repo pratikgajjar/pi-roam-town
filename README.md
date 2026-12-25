@@ -1,13 +1,13 @@
-# Fogtown
+# Town
 
 A San Francisco look for [Pi Roam](https://pi.dev), a board that puts the agents that need you first, a **browser** you share with the agent, and **Auto**, one model over the accounts you signed in to.
 
-![A session in Fogtown](docs/session.png)
+![A session in Town](docs/session.png)
 
 ## Install
 
 ```sh
-pi-roam plugin install npm:pi-roam-fogtown
+pi-roam plugin install npm:pi-roam-town
 ```
 
 Or **Add plugin** on the Plugins page. Turn it off there and Pi Roam looks as it did.

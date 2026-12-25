@@ -33,7 +33,7 @@ export async function readUsage(router: RouterRef | undefined, accounts: readonl
 			try {
 				await router.tell?.(await read(account, last), BACKGROUND_CONTEXT);
 			} catch (error) {
-				reportError("fogtown: keeping an account's usage", error, BACKGROUND_CONTEXT);
+				reportError("town: keeping an account's usage", error, BACKGROUND_CONTEXT);
 			} finally {
 				reading.delete(id);
 			}

@@ -2,7 +2,7 @@
 import { bool } from "@earendil-works/pi-roam/v1";
 import { plugin } from "@earendil-works/pi-roam/v1/web";
 
-export const PanelShown = plugin("pratik.fogtown").pageSlot("panel-shown", {
+export const PanelShown = plugin("pratik.town").pageSlot("panel-shown", {
 	initial: true,
 	stored: { version: 1, schema: bool() },
 });

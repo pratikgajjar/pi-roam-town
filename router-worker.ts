@@ -170,7 +170,7 @@ export class RouterRequests {
 		broke: (text: string) => void,
 	): Promise<Opened> {
 		const authorize = account.ref.authorize;
-		if (authorize === undefined) throw new PluginError("pratik.fogtown.no-use", "its agents may not use it");
+		if (authorize === undefined) throw new PluginError("pratik.town.no-use", "its agents may not use it");
 		const asked = askContext(options?.signal);
 		const [definition, auth] = await Promise.all([
 			// pi-ai's model id, one the account's rows list.
@@ -200,7 +200,7 @@ export class RouterRequests {
 		if (refusal === undefined) return;
 		await router
 			.hold?.({ ...refusal, until: refusal.until as ReturnType<typeof epochNow> }, context)
-			.catch((error: unknown) => reportError("fogtown: holding an account off", error, BACKGROUND_CONTEXT));
+			.catch((error: unknown) => reportError("town: holding an account off", error, BACKGROUND_CONTEXT));
 	}
 
 	/** Who served a conversation last: as this worker knows, else as the router kept it over the worker's restart. */
@@ -232,7 +232,7 @@ export class RouterRequests {
 				},
 				BACKGROUND_CONTEXT,
 			)
-			.catch((error: unknown) => reportError("fogtown: saying who served", error, BACKGROUND_CONTEXT));
+			.catch((error: unknown) => reportError("town: saying who served", error, BACKGROUND_CONTEXT));
 	}
 }
 
@@ -293,7 +293,7 @@ function replay(
 		}
 		stream.end(end);
 	})().catch((error: unknown) => {
-		reportError("fogtown: an account's answer broke off", error, BACKGROUND_CONTEXT);
+		reportError("town: an account's answer broke off", error, BACKGROUND_CONTEXT);
 		stream.end(end);
 	});
 	return stream;

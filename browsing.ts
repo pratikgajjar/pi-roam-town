@@ -488,7 +488,7 @@ export class Browsing {
 			tab.world ??= (
 				await chromium.send<{ executionContextId: number }>(
 					"Page.createIsolatedWorld",
-					{ frameId: tab.frame, worldName: "fogtown" },
+					{ frameId: tab.frame, worldName: "town" },
 					tab.session,
 				)
 			).executionContextId;

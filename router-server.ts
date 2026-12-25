@@ -131,12 +131,12 @@ export function serveRouter(host: FacetHost<PiRoamPrincipal>): void {
 				served: served.value,
 				serving: serving.value,
 				accounts: () => accounts.value,
-				authorize: async () => ({ auth: {}, source: "fogtown" }),
+				authorize: async () => ({ auth: {}, source: "town" }),
 				signInAgain: async () => {
-					throw invalid("args", "fogtown: the router has no sign-in", { message: messages.message("noSignIn") });
+					throw invalid("args", "town: the router has no sign-in", { message: messages.message("noSignIn") });
 				},
 				refreshModels: async () => {
-					throw invalid("args", "fogtown: the router has no catalog", { message: messages.message("noSignIn") });
+					throw invalid("args", "town: the router has no catalog", { message: messages.message("noSignIn") });
 				},
 				setPromptCache: (change, ctx) => setPromptCache(cache, change, ctx),
 				hold: (hold, ctx) => holds.update((now) => [...withHold(now, hold, epochNow())] as typeof now, ctx),

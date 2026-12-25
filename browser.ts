@@ -1,4 +1,4 @@
-// The browser (`pratik.fogtown.browser`): a Chromium on the server's machine that people and agents share, one per
+// The browser (`pratik.town.browser`): a Chromium on the server's machine that people and agents share, one per
 // thing. People see its page live and use it; the agents read and act on it with tools (browser-tools.ts).
 import {
 	arr,
