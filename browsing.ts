@@ -47,7 +47,6 @@ export const OFF: PageState = {
 	title: "",
 	loading: false,
 	tabs: [],
-	person: false,
 };
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -60,7 +59,6 @@ export class Browsing {
 	#active: string | undefined;
 	#status: PageState["status"] = "off";
 	#problem: string | null = null;
-	#person = false;
 	#size = { width: 1_100, height: 750 };
 	#looked = 0;
 	#casting: string | undefined;
@@ -169,7 +167,6 @@ export class Browsing {
 				title: (title || url).slice(0, 200),
 				active: id === this.#active,
 			})),
-			person: this.#person,
 		});
 	}
 
@@ -387,7 +384,6 @@ export class Browsing {
 
 	picture(): Promise<Frame> {
 		return this.#inTurn(async () => {
-			this.#mayWork();
 			const frame = await this.#shoot((await this.#on()).chromium);
 			if (frame === undefined) throw new Refusal("the browser has no page open");
 			return frame;
@@ -395,11 +391,6 @@ export class Browsing {
 	}
 
 	// ── A person's hands ──
-
-	drive(person: boolean): void {
-		this.#person = person;
-		this.#tell();
-	}
 
 	input = (input: Input): Promise<void> => this.#handling(() => this.#input(input));
 
@@ -445,11 +436,6 @@ export class Browsing {
 
 	// ── The agent's steps ──
 
-	#mayWork(): void {
-		if (this.#person)
-			throw new Refusal("a person is using this browser now: wait for them to hand it back, or ask them to");
-	}
-
 	/** One after another: two calls at once would act on each other's page. */
 	#inTurn<T>(work: () => Promise<T>): Promise<T> {
 		const done = this.#steps.then(work);
@@ -459,7 +445,6 @@ export class Browsing {
 
 	step(step: Step): Promise<Reading> {
 		return this.#inTurn(async () => {
-			this.#mayWork();
 			await this.#handling(() => this.#do(step));
 			await this.#settled();
 			return this.read();
@@ -467,10 +452,8 @@ export class Browsing {
 	}
 
 	async read(): Promise<Reading> {
-		this.#mayWork();
 		await this.#on();
 		const reading = await this.#evaluate<PageReading>(readScript(LIMITS));
-		this.#mayWork();
 		return { ...reading, notes: this.#notes.splice(0) };
 	}
 

@@ -153,7 +153,7 @@ export function BrowserScreen({ held }: ThingViewProps<typeof Browser, typeof BR
 			event.preventDefault();
 			// The text is asked for inside the press: a browser lets a page write the clipboard only then.
 			action.run(async (ctx) => {
-				const text = await use.copy(ctx);
+				const text = await use.copy({}, ctx);
 				if (text !== "") await navigator.clipboard.writeText(text);
 			});
 			return;
@@ -227,19 +227,8 @@ export function BrowserScreen({ held }: ThingViewProps<typeof Browser, typeof BR
 						value={typed ?? (blank ? "" : page.url)}
 					/>
 				</form>
-				{use === undefined ? null : (
-					<button
-						className={styles.drive}
-						data-on={page.person ? "" : undefined}
-						onClick={() => action.run((ctx) => use.drive({ person: !page.person }, ctx))}
-						type="button"
-					>
-						{t(page.person ? "handBack" : "takeOver")}
-					</button>
-				)}
 			</div>
 			<i className={styles.loading} data-on={page.loading || page.status === "starting" ? "" : undefined} />
-			{page.person ? <p className={styles.note}>{t("youDrive")}</p> : null}
 			<ErrorLine text={page.problem ?? action.error ?? stream.error} />
 			<div
 				aria-label={t("screen", page.title || page.url)}

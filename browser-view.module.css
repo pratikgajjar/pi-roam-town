@@ -72,9 +72,6 @@
 		flex: 1 0 100%;
 		order: 1;
 	}
-	.browser .drive {
-		margin-inline-start: auto;
-	}
 }
 .bar input {
 	inline-size: 100%;
@@ -84,15 +81,6 @@
 	background: var(--sova-card);
 	color: var(--sova-ink);
 	font: 500 12px / 1 var(--sova-mono);
-}
-.browser .drive {
-	background: var(--sova-paper-3);
-	font-size: 12px;
-	white-space: nowrap;
-}
-.browser .drive[data-on] {
-	background: var(--sova-butter);
-	color: #2f3a45;
 }
 .loading {
 	flex: none;
@@ -111,14 +99,6 @@
 	.loading[data-on] {
 		animation: none;
 	}
-}
-.note {
-	flex: none;
-	margin: 0;
-	padding: 8px 12px;
-	background: var(--sova-wait-t);
-	color: var(--sova-wait-d);
-	font: 600 12px / 1.3 var(--semantic-font-family-ui);
 }
 .screen {
 	position: relative;

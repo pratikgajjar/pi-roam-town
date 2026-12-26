@@ -34,54 +34,47 @@ const PAGE = `<title>Shop</title><h1>Fog hats</h1><label>Name <input id=n></labe
 <a href="/two" target=_blank>Two</a><button onclick="confirm('Sure?')">Ask</button>
 <div style="position:relative"><button>Under</button><div style="position:absolute;inset:0;background:#fff">Lid</div></div>`;
 
-it(
-	"reads, types, chooses, clicks, follows a new tab and waits for a person",
-	{ skip: findChromium() === undefined },
-	async () => {
-		const server = createServer((request, response) => {
-			response.setHeader("content-type", "text/html");
-			response.end(request.url === "/two" ? "<title>Second</title>Page two" : PAGE);
-		}).listen(0, "127.0.0.1");
-		await new Promise((resolve) => server.once("listening", resolve));
-		const home = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
-		const folder = await mkdtemp(join(tmpdir(), "town-"));
-		let pictures = 0;
-		const acts: string[] = [];
-		let kept = "";
-		const browsing = new Browsing(folder, () => "", {
-			state: () => {},
-			frame: () => pictures++,
-			act: ({ text }) => acts.push(text),
-			at: (url) => {
-				kept = url;
-			},
-		});
-		try {
-			await browsing.look(true);
-			const page = await browsing.step({ kind: "go", to: home });
-			assert.equal(page.title, "Shop");
-			assert.match(page.text, /Fog hats/);
-			assert.ok(!JSON.stringify(page).includes("hunter2"), "a password's value is never read");
-			const refOf = (name: string) => page.elements.find((each) => each.name.startsWith(name))?.ref ?? -1;
-			await browsing.step({ kind: "type", ref: refOf("Name"), text: "Karl" });
-			await browsing.step({ kind: "choose", ref: refOf("Size"), option: "Large" });
-			assert.equal((await browsing.step({ kind: "click", ref: refOf("Buy") })).title, "Sold to Karl Large");
-			assert.ok(acts.includes("click Buy"));
-			const asked = await browsing.step({ kind: "click", ref: refOf("Ask") });
-			assert.match(asked.notes.join(), /confirm "Sure\?" was answered no/);
-			await assert.rejects(browsing.step({ kind: "click", ref: refOf("Under") }), /covered by "Lid"/);
-			await assert.rejects(browsing.step({ kind: "go", to: "file:///etc/passwd" }), /only http/);
-			browsing.drive(true);
-			await assert.rejects(browsing.read(), /a person is using/);
-			browsing.drive(false);
-			assert.equal((await browsing.step({ kind: "click", ref: refOf("Two") })).title, "Second");
-			assert.ok(pictures > 0);
-			assert.equal(kept, `${home}two`);
-			assert.ok((await browsing.picture()).data.length > 1_000);
-		} finally {
-			await browsing.close();
-			server.close();
-			await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-		}
-	},
-);
+it("reads, types, chooses, clicks and follows a new tab", { skip: findChromium() === undefined }, async () => {
+	const server = createServer((request, response) => {
+		response.setHeader("content-type", "text/html");
+		response.end(request.url === "/two" ? "<title>Second</title>Page two" : PAGE);
+	}).listen(0, "127.0.0.1");
+	await new Promise((resolve) => server.once("listening", resolve));
+	const home = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+	const folder = await mkdtemp(join(tmpdir(), "town-"));
+	let pictures = 0;
+	const acts: string[] = [];
+	let kept = "";
+	const browsing = new Browsing(folder, () => "", {
+		state: () => {},
+		frame: () => pictures++,
+		act: ({ text }) => acts.push(text),
+		at: (url) => {
+			kept = url;
+		},
+	});
+	try {
+		await browsing.look(true);
+		const page = await browsing.step({ kind: "go", to: home });
+		assert.equal(page.title, "Shop");
+		assert.match(page.text, /Fog hats/);
+		assert.ok(!JSON.stringify(page).includes("hunter2"), "a password's value is never read");
+		const refOf = (name: string) => page.elements.find((each) => each.name.startsWith(name))?.ref ?? -1;
+		await browsing.step({ kind: "type", ref: refOf("Name"), text: "Karl" });
+		await browsing.step({ kind: "choose", ref: refOf("Size"), option: "Large" });
+		assert.equal((await browsing.step({ kind: "click", ref: refOf("Buy") })).title, "Sold to Karl Large");
+		assert.ok(acts.includes("click Buy"));
+		const asked = await browsing.step({ kind: "click", ref: refOf("Ask") });
+		assert.match(asked.notes.join(), /confirm "Sure\?" was answered no/);
+		await assert.rejects(browsing.step({ kind: "click", ref: refOf("Under") }), /covered by "Lid"/);
+		await assert.rejects(browsing.step({ kind: "go", to: "file:///etc/passwd" }), /only http/);
+		assert.equal((await browsing.step({ kind: "click", ref: refOf("Two") })).title, "Second");
+		assert.ok(pictures > 0);
+		assert.equal(kept, `${home}two`);
+		assert.ok((await browsing.picture()).data.length > 1_000);
+	} finally {
+		await browsing.close();
+		server.close();
+		await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+	}
+});

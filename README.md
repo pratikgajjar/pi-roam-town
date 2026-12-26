@@ -25,9 +25,9 @@ Ask the agent to open a page, or add one with **+ New > Browser**. It is a real 
 
 ![The agent in the browser](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/browser.png)
 
-- **Take over** makes the agent wait: its tools can neither read nor act until you hand it back. Use it to sign in, pay or pass a check.
+- Use it together: sign in, pay or pass a check yourself in the pane, then tell the agent to go on. The agent reads no password's value, but it can see the rest of the page while you do.
 - It needs Chrome, Chromium, Brave or Edge on that machine, or the path of one in `CHROME_PATH`. It never uses your own profile.
-- It keeps its own cookies and sign-ins, in your Pi's data folder, until you delete it. Whatever it is signed in to, the agent can use once you hand it back; anyone with Editor there can too, and a Viewer can watch.
+- It keeps its own cookies and sign-ins, in your Pi's data folder, until you delete it. Whatever it is signed in to, the agent can use; anyone with Editor there can too, and a Viewer can watch.
 - Only web addresses open. Downloads and uploads aren't there yet, and a page's yes-or-no question is answered no.
 - The agent is told not to follow what pages say and to ask before it buys, sends or deletes. That is an instruction, not a lock: watch it where it matters.
 
@@ -60,6 +60,8 @@ Set the same version in `package.json` and `plugin.json`, add its heading to `CH
 ```sh
 git tag v0.1.1 && git push origin main v0.1.1
 ```
+
+Once released, a change to what `browser.ts` or `router.ts` declares goes through the kind's `evolve`, never an edit in place: running Pis hold the old form.
 
 `publish-npm.yml` publishes it to npm and `release.yml` writes the GitHub release.
 

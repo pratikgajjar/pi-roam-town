@@ -29,8 +29,6 @@ export const PageState = obj({
 	title: Text,
 	loading: bool(),
 	tabs: arr(obj({ id: Text, title: Text, active: bool() })),
-	/** A person drives: the agents' tools are refused meanwhile. */
-	person: bool(),
 });
 export type PageState = Static<typeof PageState>;
 
@@ -103,10 +101,9 @@ export const Browser = sovaPlugin.thing("browser", {
 		input: method(Input),
 		/** A person's step from the bar: an address, back, a tab. */
 		navigate: method(Step),
-		copy: method(undefined, str()),
-		drive: method(obj({ person: bool() })),
-		read: method(undefined, Reading),
-		picture: method(undefined, Frame),
+		copy: method(obj({}), str()),
+		read: method(obj({}), Reading),
+		picture: method(obj({}), Frame),
 		step: method(Step, Reading),
 	},
 	ticks: {
@@ -119,7 +116,7 @@ export const Browser = sovaPlugin.thing("browser", {
 		use: {
 			label: messages.message("tickBrowse"),
 			for: "people",
-			gives: ["watch", "resize", "input", "navigate", "copy", "drive"],
+			gives: ["watch", "resize", "input", "navigate", "copy"],
 			atLeast: editor,
 		},
 		work: {

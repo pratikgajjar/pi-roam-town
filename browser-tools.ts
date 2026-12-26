@@ -68,7 +68,7 @@ export function browserTools(self: FacetSelf): void {
 				structuredOutputSchema: Reading,
 				replay: "safe",
 				execute: async ({ browser }, _api, context) =>
-					answered(await working(browser, context, (ref, ctx) => ref.read(ctx))),
+					answered(await working(browser, context, (ref, ctx) => ref.read({}, ctx))),
 			}),
 			defineTool({
 				name: "picture",
@@ -79,7 +79,7 @@ export function browserTools(self: FacetSelf): void {
 				structuredOutputSchema: obj({ image: Picture, width: int(), height: int() }),
 				replay: "safe",
 				execute: async ({ browser }, _api, context) => {
-					const { data, width, height } = await working(browser, context, (ref, ctx) => ref.picture(ctx));
+					const { data, width, height } = await working(browser, context, (ref, ctx) => ref.picture({}, ctx));
 					const image = { type: "image" as const, data, mimeType: "image/jpeg" };
 					return {
 						output: [image, { type: "text" as const, text: JSON.stringify({ width, height }) }],
@@ -100,7 +100,7 @@ export function browserTools(self: FacetSelf): void {
 				name: "type",
 				description:
 					`Types \`text\` into field \`ref\` in place of what it holds, then Enter with \`enter\` (${FROM}). Never a ` +
-					`password or a card number: ask the person to press Take over and type it. ${ANSWERS}`,
+					`password or a card number: ask the person to type it in the browser themselves, and wait for them. ${ANSWERS}`,
 				parameters: obj({ browser: BrowserId, ref: Ref, text: str({ max: 100_000 }), enter: opt(bool()) }),
 				structuredOutputSchema: Reading,
 				execute: ({ browser, ...typed }, _api, context) => stepped(browser, { kind: "type", ...typed }, context),

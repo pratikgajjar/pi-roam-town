@@ -32,10 +32,9 @@ const Live = sovaPlugin.local("browsing", {
 		resize: method(Size),
 		input: method(Input),
 		navigate: method(Step),
-		copy: method(undefined, str()),
-		drive: method(obj({ person: bool() })),
-		read: method(undefined, Reading),
-		picture: method(undefined, Frame),
+		copy: method(obj({}), str()),
+		read: method(obj({}), Reading),
+		picture: method(obj({}), Frame),
 		step: method(Step, Reading),
 		/** The thing is deleted: Chromium ends, and its sign-ins and history go. */
 		erase: method(obj({})),
@@ -92,10 +91,6 @@ export function serveBrowser(host: FacetHost<PiRoamPrincipal>): void {
 				input: (input) => said(browsing.value.input(input)).then(() => null),
 				navigate: (step) => said(browsing.value.navigate(step)).then(() => null),
 				copy: () => said(browsing.value.copy()),
-				drive: async ({ person }) => {
-					browsing.value.drive(person);
-					return null;
-				},
 				read: () => said(browsing.value.read()),
 				picture: () => said(browsing.value.picture()),
 				step: async (step, ctx) => {
@@ -125,10 +120,9 @@ export function serveBrowser(host: FacetHost<PiRoamPrincipal>): void {
 				resize: (args, ctx) => live.resize(args, ctx),
 				input: (args, ctx) => live.input(args, ctx),
 				navigate: (args, ctx) => live.navigate(args, ctx),
-				copy: (ctx) => live.copy(ctx),
-				drive: (args, ctx) => live.drive(args, ctx),
-				read: (ctx) => live.read(ctx),
-				picture: (ctx) => live.picture(ctx),
+				copy: (args, ctx) => live.copy(args, ctx),
+				read: (args, ctx) => live.read(args, ctx),
+				picture: (args, ctx) => live.picture(args, ctx),
 				step: (args, ctx) => live.step(args, ctx),
 			};
 		},
