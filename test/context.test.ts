@@ -1,7 +1,7 @@
 // What fills a context: the prompt in effect, the tools, the messages by kind, and the map drawn of them.
 import assert from "node:assert/strict";
 import { it } from "node:test";
-import { cellsOf, countedOf, type Entry, piecesOf } from "../context-report.ts";
+import { cellsOf, copyOf, countedOf, type Entry, piecesOf } from "../context-report.ts";
 
 const usage = { input: 10, cacheRead: 900, cacheWrite: 50, output: 40, reasoning: 30, totalTokens: 1000, cost: {} };
 const ENTRIES = [
@@ -80,6 +80,12 @@ it("names every piece by its kind, the prompt as it is in effect", () => {
 	assert.equal(new Set(pieces.map(({ id }) => id)).size, pieces.length);
 	assert.equal(countedOf(ENTRIES), 1_000);
 	assert.equal(countedOf([]), null);
+});
+
+it("copies kinds whole, under headings", () => {
+	const text = copyOf(piecesOf(ENTRIES), ["tools", "memory"]);
+	assert.match(text, /^# Memory\n\n## workspace_instructions\n\nBe kind\.\n\n# Tools\n\n## bash\n\nRuns\./);
+	assert.ok(!text.includes("Look"));
 });
 
 it("draws a window's cells: what is there, what is free, what is kept", () => {

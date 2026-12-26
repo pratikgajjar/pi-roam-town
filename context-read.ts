@@ -37,8 +37,10 @@ export const ContextRead = sovaPlugin.remote("context", {
 	state: {},
 	methods: {
 		report: method(obj({ conversation: ConversationKey }), Report),
+		/** Every piece of `kinds`, whole, under a heading each: to copy. */
+		copy: method(obj({ conversation: ConversationKey, kinds: arr(oneOf(...KINDS)) }), str()),
 		/** One piece's text; `null` once it left the context. */
 		text: method(obj({ conversation: ConversationKey, id: str({ max: 500 }) }), union([str(), nul()])),
 	},
-	ticks: { configure: { gives: ["report", "text"] } },
+	ticks: { configure: { gives: ["report", "copy", "text"] } },
 });

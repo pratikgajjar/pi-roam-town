@@ -5,7 +5,7 @@ import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
 import { type Access, ErrorLine, useAction, useHeld, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
 import type { ContextTab } from "./context-pane.ts";
 import { ContextRead, type Report } from "./context-read.ts";
 import { cellsOf, KINDS, type Kind } from "./context-report.ts";
@@ -137,10 +137,30 @@ function Loaded({
 			{tab === "usage" ? (
 				<WindowMap byKind={byKind} counted={report.counted} reserve={report.reserve} size={size} total={total} />
 			) : (
-				<p className={styles.lead}>{t("injectionsLine", short(sum(shown.flatMap(({ pieces }) => pieces))))}</p>
+				<div className={styles.lead}>
+					<p>{t("injectionsLine", short(sum(shown.flatMap(({ pieces }) => pieces))))}</p>
+					<Copy
+						label={t("copyAll")}
+						load={(ctx) => reader.copy({ conversation, kinds: [...HIDDEN] }, ctx)}
+						reader={reader}
+					/>
+				</div>
 			)}
 			{shown.map(({ kind, pieces }) => (
-				<KindRow key={kind} kind={kind} onOpen={setOpened} pieces={pieces} total={total} />
+				<KindRow
+					copy={
+						<Copy
+							label={t("copyKind", t(kind))}
+							load={(ctx) => reader.copy({ conversation, kinds: [kind] }, ctx)}
+							reader={reader}
+						/>
+					}
+					key={kind}
+					kind={kind}
+					onOpen={setOpened}
+					pieces={pieces}
+					total={total}
+				/>
 			))}
 			<p className={styles.lead}>{t(report.counted === null ? "allEstimated" : "estimateLine")}</p>
 		</div>
@@ -193,12 +213,49 @@ function WindowMap({
 	);
 }
 
+/** Copies what `load` answers. The write starts inside the press, its text to come: a browser allows it only then. */
+function Copy({
+	label,
+	load,
+	reader,
+}: {
+	readonly label: string;
+	readonly load: (ctx: Parameters<Reader["copy"]>[1]) => Promise<string>;
+	readonly reader: Reader;
+}) {
+	const { t } = useMessages(messages);
+	const { overlap } = useAction(reader);
+	const [said, setSaid] = useState<"copied" | "copyFailed">();
+	useEffect(() => {
+		if (said === undefined) return;
+		const over = setTimeout(() => setSaid(undefined), 2_000);
+		return () => clearTimeout(over);
+	}, [said]);
+	const copy = () => {
+		const text = overlap(load).then((answer) => {
+			if (answer.kind !== "done") throw new Error("not read");
+			return new Blob([answer.value], { type: "text/plain" });
+		});
+		navigator.clipboard.write([new ClipboardItem({ "text/plain": text })]).then(
+			() => setSaid("copied"),
+			() => setSaid("copyFailed"),
+		);
+	};
+	return (
+		<button className={styles.copy} onClick={copy} type="button">
+			{said === undefined ? label : t(said)}
+		</button>
+	);
+}
+
 function KindRow({
+	copy,
 	kind,
 	pieces,
 	total,
 	onOpen,
 }: {
+	readonly copy: ReactNode;
 	readonly kind: Kind;
 	readonly pieces: readonly Piece[];
 	readonly total: number;
@@ -215,6 +272,7 @@ function KindRow({
 				<span>{short(tokens)}</span>
 				<span>{((tokens / total) * 100).toFixed(1)}%</span>
 			</summary>
+			{copy}
 			{NAMED.includes(kind) ? <Names onOpen={onOpen} pieces={pieces} /> : <Pieces onOpen={onOpen} pieces={pieces} />}
 		</details>
 	);
@@ -289,6 +347,11 @@ function PieceText({
 				<button onClick={onBack} type="button">
 					← {t("back")}
 				</button>
+				<Copy
+					label={t("copy")}
+					load={async (ctx) => (await reader.text({ conversation, id: piece.id }, ctx)) ?? ""}
+					reader={reader}
+				/>
 			</div>
 			<header className={styles.head} style={fill(COLOR[piece.kind])}>
 				<i />

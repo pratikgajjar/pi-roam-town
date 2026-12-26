@@ -19,6 +19,16 @@
 .note {
 	padding: 20px;
 }
+div.lead {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+.lead p {
+	margin: 0;
+}
 .view button {
 	border: 0;
 	background: transparent;
@@ -170,4 +180,15 @@
 	font: 400 12px / 1.55 var(--sova-mono);
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
+}
+.view .copy {
+	flex: none;
+	min-block-size: 32px;
+	padding-inline: 12px;
+	background: var(--sova-paper-3);
+	color: var(--sova-ink);
+	font: 600 12px / 1 var(--semantic-font-family-ui);
+}
+.kind > .copy {
+	margin: 0 12px 8px 36px;
 }

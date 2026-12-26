@@ -15,6 +15,18 @@ export const KINDS = [
 	"summary",
 ] as const;
 export type Kind = (typeof KINDS)[number];
+const TITLES: Record<Kind, string> = {
+	prompt: "System prompt",
+	memory: "Memory",
+	skills: "Skills",
+	tools: "Tools",
+	user: "User messages",
+	text: "Agent text",
+	thinking: "Agent thinking",
+	calls: "Tool calls",
+	output: "Tool output",
+	summary: "Summaries",
+};
 /** One piece: `label` names it among its kind (a tool, a file, a section), `at` is when it came. */
 export type Piece = {
 	readonly id: string;
@@ -147,6 +159,16 @@ function messagePieces(entry: Entry): readonly Piece[] {
 
 export const piecesOf = (entries: readonly Entry[]): readonly Piece[] =>
 	[...promptOf(entries), ...entries.flatMap(messagePieces)].filter(({ tokens }) => tokens > 0);
+
+/** The pieces of `kinds` as one text, each kind and piece under its heading. */
+export const copyOf = (pieces: readonly Piece[], kinds: readonly Kind[]): string =>
+	KINDS.filter((kind) => kinds.includes(kind))
+		.map((kind) => ({ kind, own: pieces.filter((piece) => piece.kind === kind) }))
+		.filter(({ own }) => own.length > 0)
+		.map(({ kind, own }) =>
+			[`# ${TITLES[kind]}`, ...own.map(({ label, text }) => `## ${label}\n\n${text}`)].join("\n\n"),
+		)
+		.join("\n\n");
 
 /** What the last request held by the provider's count, its answer with it: the next one starts from there. */
 export function countedOf(entries: readonly Entry[]): number | null {

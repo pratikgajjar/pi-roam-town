@@ -4,7 +4,7 @@ import { type ConversationKey, conversationId } from "@earendil-works/pi-roam/v1
 import { admitBySessionAccess } from "@earendil-works/pi-roam/v1/worker";
 import { SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ContextRead } from "./context-read.ts";
-import { countedOf, type Entry, piecesOf } from "./context-report.ts";
+import { copyOf, countedOf, type Entry, piecesOf } from "./context-report.ts";
 
 const START = 160;
 const LONGEST = 400_000;
@@ -45,6 +45,7 @@ export function serveContext(host: FacetHost<PiRoamPrincipal>): void {
 						})),
 					};
 				},
+				copy: async ({ conversation, kinds }, ctx) => copyOf(piecesOf(await entriesOf(conversation, ctx)), kinds),
 				text: async ({ conversation, id }, ctx) =>
 					piecesOf(await entriesOf(conversation, ctx))
 						.find((piece) => piece.id === id)

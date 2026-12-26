@@ -2,7 +2,7 @@
 
 ### Added
 
-- `/context`: what fills the context, by kind, each piece to open and read; `/context injections` for what is put in unseen. Also "Show context" in the command menu.
+- `/context`: what fills the context, by kind, each piece to open and read; `/context injections` for what is put in unseen. Copy one piece, a kind or all of it. Also "Show context" in the command menu.
 
 ### Fixed
 
