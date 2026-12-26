@@ -6,10 +6,12 @@ import { GenerationTask, hook, ProviderDoc } from "@earendil-works/pi-roam/v1/wo
 import { thingHarness } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
 import { browserTools } from "./browser-tools.ts";
+import { serveContext } from "./context-worker.ts";
 import { Router } from "./router.ts";
 import { RouterRequests } from "./router-worker.ts";
 
-export default defineFacet((_host, self) => {
+export default defineFacet((host, self) => {
+	serveContext(host);
 	browserTools(self);
 	const requests = new RouterRequests();
 	thingHarness(self, Router, (things) => {

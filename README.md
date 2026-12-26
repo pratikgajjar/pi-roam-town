@@ -13,6 +13,7 @@ pi-roam plugin install npm:pi-roam-town
 - **Agents:** every session as a card, those that need you first.
 - **Browser:** a real Chromium beside the chat. Ask the agent to open a page, or use **+ New > Browser**. You both click and type in it. It has its own profile: log in once and it stays logged in. Needs Chrome, Chromium, Brave or Edge.
 - **Auto:** fault-tolerant models. Pick **Auto** (Opus) or **Auto: Fable**; when an account hits a limit or goes down, the next one answers in the same turn. The composer shows who is serving and what is left.
+- **Context:** type `/context` to see what fills the window, and open any piece to read it. `/context injections` shows the prompt, files, skills and tools nobody typed. After [pi-context-view](https://github.com/dimk90/pi-context-view).
 - **Look:** flat pastels, day and night. `n` switches them, `]` hides the agent panel.
 
 Auto uses every signed-in account that offers the model. Order them or turn them off in **System > Models**.

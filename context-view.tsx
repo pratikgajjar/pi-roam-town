@@ -1,0 +1,310 @@
+// What a conversation's next request holds: a map of the window in blocks, each kind with its share, and every piece to
+// open and read. Injections are the pieces nobody wrote in the chat: the prompt, the files, the skills, the tools.
+import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
+import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
+import { type Access, ErrorLine, useAction, useHeld, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
+import { useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
+import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import type { ContextTab } from "./context-pane.ts";
+import { ContextRead, type Report } from "./context-read.ts";
+import { cellsOf, KINDS, type Kind } from "./context-report.ts";
+import styles from "./context-view.module.css";
+import { messages } from "./messages.ts";
+
+const NO_READ = [] as const;
+const MODEL = ["model"] as const;
+const ACTIVITY = ["activity"] as const;
+const CELLS = 200;
+/** A run's steps come in bursts: read once they rest. */
+const SETTLE_MS = 700;
+/** Rows of a kind shown at first: the largest or the newest. */
+const SHOWN = 60;
+
+const COLOR: Record<Kind, string> = {
+	prompt: "var(--sova-lav)",
+	memory: "var(--sova-sky)",
+	skills: "var(--sova-mint)",
+	tools: "var(--sova-bay)",
+	user: "var(--sova-peach)",
+	text: "var(--sova-butter)",
+	thinking: "color-mix(in srgb, var(--sova-lav), var(--sova-ink) 30%)",
+	calls: "color-mix(in srgb, var(--sova-bay), var(--sova-ink) 30%)",
+	output: "var(--sova-blush)",
+	summary: "color-mix(in srgb, var(--sova-mint), var(--sova-ink) 30%)",
+};
+const HIDDEN: readonly Kind[] = ["prompt", "memory", "skills", "tools"];
+/** Kinds whose pieces are many of one name each: shown by name first. */
+const NAMED: readonly Kind[] = ["calls", "output"];
+
+type Piece = Report["pieces"][number];
+type Reader = Access<typeof ContextRead, "configure">;
+const sum = (pieces: readonly Piece[]) => pieces.reduce((total, { tokens }) => total + tokens, 0);
+const short = (tokens: number) =>
+	tokens < 1_000
+		? String(tokens)
+		: tokens < 999_500
+			? `${(tokens / 1_000).toFixed(tokens < 99_500 ? 1 : 0)}K`
+			: `${(tokens / 1_000_000).toFixed(2)}M`;
+const fill = (color: string) => ({ "--fill": color }) as CSSProperties;
+
+export function ContextView({ session, conversation, route }: SidePartProps<ContextTab>) {
+	const { t } = useMessages(messages);
+	const hold = useHeld(ContextRead, { session }, NO_READ);
+	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
+	if (hold.kind === "loading") return <p className={styles.note}>{t("loading")}</p>;
+	const reader = hold.kind === "ready" ? hold.held.can.configure : undefined;
+	if (reader === undefined) return <p className={styles.note}>{t("contextDenied")}</p>;
+	return (
+		<Loaded
+			conversation={conversation}
+			key={conversation}
+			onTab={(tab) => route.replace(tab)}
+			reader={reader}
+			session={session}
+			tab={route.value}
+		/>
+	);
+}
+
+function Loaded({
+	session,
+	conversation,
+	reader,
+	tab,
+	onTab,
+}: {
+	readonly session: SidePartProps<ContextTab>["session"];
+	readonly conversation: ConversationKey;
+	readonly reader: Reader;
+	readonly tab: ContextTab;
+	readonly onTab: (tab: ContextTab) => void;
+}) {
+	const { t } = useMessages(messages);
+	const { overlap, error } = useAction(reader);
+	const [report, setReport] = useState<Report>();
+	const [opened, setOpened] = useState<Piece>();
+	const work = useWorkspace(session, ACTIVITY);
+	const touched = work.kind === "ready" ? JSON.stringify(work.held.data.activity) : "";
+	useEffect(() => {
+		void touched;
+		let current = true;
+		const soon = setTimeout(async () => {
+			const answer = await overlap((ctx) => reader.report({ conversation }, ctx));
+			if (current && answer.kind === "done") setReport(answer.value);
+		}, SETTLE_MS);
+		return () => {
+			current = false;
+			clearTimeout(soon);
+		};
+	}, [reader, conversation, overlap, touched]);
+
+	const choice = useHeld(ConversationChoice, { session, conversation }, MODEL);
+	const models = useSessionModels(session, "own");
+	const chosen = choice.kind === "ready" ? choice.held.data.model : null;
+	const size =
+		models.kind === "ready" && chosen !== null
+			? models.rows
+					.find(({ provider }) => provider === chosen.provider)
+					?.models.find(({ model }) => model === chosen.model)?.contextWindow
+			: undefined;
+
+	const byKind = useMemo(
+		() =>
+			KINDS.map((kind) => ({ kind, pieces: report?.pieces.filter((piece) => piece.kind === kind) ?? [] })).filter(
+				({ pieces }) => pieces.length > 0,
+			),
+		[report],
+	);
+	if (report === undefined)
+		return error === undefined ? <p className={styles.note}>{t("loading")}</p> : <ErrorLine text={error} />;
+	if (opened !== undefined)
+		return (
+			<PieceText conversation={conversation} onBack={() => setOpened(undefined)} piece={opened} reader={reader} />
+		);
+	const shown = tab === "usage" ? byKind : byKind.filter(({ kind }) => HIDDEN.includes(kind));
+	const total = sum(report.pieces);
+	return (
+		<div className={styles.view} data-town-context={tab}>
+			<div className={styles.tabs}>
+				{(["usage", "injections"] as const).map((each) => (
+					<button data-on={each === tab ? "" : undefined} key={each} onClick={() => onTab(each)} type="button">
+						{t(each === "usage" ? "contextUsage" : "contextInjections")}
+					</button>
+				))}
+			</div>
+			<ErrorLine text={error} />
+			{tab === "usage" ? (
+				<WindowMap byKind={byKind} counted={report.counted} reserve={report.reserve} size={size} total={total} />
+			) : (
+				<p className={styles.lead}>{t("injectionsLine", short(sum(shown.flatMap(({ pieces }) => pieces))))}</p>
+			)}
+			{shown.map(({ kind, pieces }) => (
+				<KindRow key={kind} kind={kind} onOpen={setOpened} pieces={pieces} total={total} />
+			))}
+			<p className={styles.lead}>{t(report.counted === null ? "allEstimated" : "estimateLine")}</p>
+		</div>
+	);
+}
+
+function WindowMap({
+	byKind,
+	counted,
+	reserve,
+	size,
+	total,
+}: {
+	readonly byKind: readonly { readonly kind: Kind; readonly pieces: readonly Piece[] }[];
+	readonly counted: number | null;
+	readonly reserve: number;
+	readonly size: number | undefined;
+	readonly total: number;
+}) {
+	const { t } = useMessages(messages);
+	const [fit, setFit] = useState(false);
+	const used = counted ?? total;
+	const totals = byKind.map(({ kind, pieces }) => ({ kind, tokens: sum(pieces) }));
+	// Fitted, the pieces alone fill the map: a window hardly used shows its make-up too.
+	const whole = fit || size === undefined;
+	const cells = cellsOf(totals, whole ? total : size, whole ? 0 : reserve, CELLS);
+	const seen: Record<string, number> = {};
+	return (
+		<div className={styles.usage}>
+			<div className={styles.figures}>
+				<b>{size === undefined ? short(used) : `${short(used)} / ${short(size)}`}</b>
+				{size === undefined ? null : (
+					<span>{t("contextLeft", `${((used / size) * 100).toFixed(1)}%`, short(Math.max(0, size - used)))}</span>
+				)}
+				{size === undefined ? null : (
+					<button onClick={() => setFit(!fit)} type="button">
+						{t(fit ? "wholeWindow" : "fitMap")}
+					</button>
+				)}
+			</div>
+			<div aria-hidden="true" className={styles.map}>
+				{cells.map((cell) => {
+					seen[cell] = (seen[cell] ?? 0) + 1;
+					const color = cell === "free" || cell === "reserve" ? undefined : fill(COLOR[cell]);
+					return <i data-cell={cell} key={`${cell}${seen[cell]}`} style={color} />;
+				})}
+			</div>
+			{whole || reserve === 0 ? null : <p className={styles.lead}>{t("reserveLine", short(reserve))}</p>}
+		</div>
+	);
+}
+
+function KindRow({
+	kind,
+	pieces,
+	total,
+	onOpen,
+}: {
+	readonly kind: Kind;
+	readonly pieces: readonly Piece[];
+	readonly total: number;
+	readonly onOpen: (piece: Piece) => void;
+}) {
+	const { t } = useMessages(messages);
+	const tokens = sum(pieces);
+	return (
+		<details className={styles.kind} data-kind={kind} style={fill(COLOR[kind])}>
+			<summary>
+				<i />
+				<b>{t(kind)}</b>
+				<span>{pieces.length}</span>
+				<span>{short(tokens)}</span>
+				<span>{((tokens / total) * 100).toFixed(1)}%</span>
+			</summary>
+			{NAMED.includes(kind) ? <Names onOpen={onOpen} pieces={pieces} /> : <Pieces onOpen={onOpen} pieces={pieces} />}
+		</details>
+	);
+}
+
+/** Calls and outputs, by their tool. */
+function Names({ pieces, onOpen }: { readonly pieces: readonly Piece[]; readonly onOpen: (piece: Piece) => void }) {
+	const names = [...new Set(pieces.map(({ label }) => label))]
+		.map((name) => ({ name, own: pieces.filter(({ label }) => label === name) }))
+		.sort((a, b) => sum(b.own) - sum(a.own));
+	return names.map(({ name, own }) => (
+		<details className={styles.name} key={name}>
+			<summary>
+				<b>{name}</b>
+				<span>{own.length}</span>
+				<span>{short(sum(own))}</span>
+			</summary>
+			<Pieces onOpen={onOpen} pieces={own} />
+		</details>
+	));
+}
+
+function Pieces({ pieces, onOpen }: { readonly pieces: readonly Piece[]; readonly onOpen: (piece: Piece) => void }) {
+	const { t } = useMessages(messages);
+	const [all, setAll] = useState(false);
+	const sorted = useMemo(() => [...pieces].sort((a, b) => b.tokens - a.tokens), [pieces]);
+	const timed = pieces.some(({ at }) => at !== null);
+	return (
+		<div className={styles.pieces}>
+			{(all ? sorted : sorted.slice(0, SHOWN)).map((piece) => (
+				<button key={piece.id} onClick={() => onOpen(piece)} type="button">
+					<span>{timed ? piece.start || piece.label : piece.label}</span>
+					<span>{short(piece.tokens)}</span>
+				</button>
+			))}
+			{all || sorted.length <= SHOWN ? null : (
+				<button onClick={() => setAll(true)} type="button">
+					{t("showAll", sorted.length)}
+				</button>
+			)}
+		</div>
+	);
+}
+
+/** One piece, whole, as the model reads it. */
+function PieceText({
+	piece,
+	conversation,
+	reader,
+	onBack,
+}: {
+	readonly piece: Piece;
+	readonly conversation: ConversationKey;
+	readonly reader: Reader;
+	readonly onBack: () => void;
+}) {
+	const { t } = useMessages(messages);
+	const { overlap, error } = useAction(reader);
+	const [text, setText] = useState<string | null>();
+	useEffect(() => {
+		let current = true;
+		void overlap((ctx) => reader.text({ conversation, id: piece.id }, ctx)).then((answer) => {
+			if (current && answer.kind === "done") setText(answer.value);
+		});
+		return () => {
+			current = false;
+		};
+	}, [overlap, reader, conversation, piece.id]);
+	return (
+		<div className={styles.view} data-town-context="piece">
+			<div className={styles.tabs}>
+				<button onClick={onBack} type="button">
+					← {t("back")}
+				</button>
+			</div>
+			<header className={styles.head} style={fill(COLOR[piece.kind])}>
+				<i />
+				<b>{piece.label}</b>
+				<span>
+					{[t(piece.kind), short(piece.tokens), ...(piece.at === null ? [] : [t("cameAt", piece.at)])].join(" · ")}
+				</span>
+			</header>
+			<ErrorLine text={error} />
+			{text === undefined ? (
+				error === undefined ? (
+					<p className={styles.lead}>{t("loading")}</p>
+				) : null
+			) : (
+				<pre>{text === null ? t("pieceGone") : text === "" ? t("pieceHidden") : text}</pre>
+			)}
+		</div>
+	);
+}

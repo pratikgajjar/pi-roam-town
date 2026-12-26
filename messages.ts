@@ -1,5 +1,8 @@
 // The texts people read.
+import { formatTime } from "@earendil-works/pi-roam/v1";
 import { sovaPlugin } from "./plugin.ts";
+
+const CLOCK = { hour: "2-digit", minute: "2-digit" } as const;
 
 export const messages = sovaPlugin.messages({
 	en: {
@@ -26,6 +29,36 @@ export const messages = sovaPlugin.messages({
 		closeTab: (title: string) => `Close ${title}`,
 		tryAgain: "Try again",
 		startHere: "Type an address above, or ask the agent to open a page.",
+		context: "Context",
+		openContext: "Show context",
+		contextCommands: "Context",
+		contextHint: "what fills the context, to open and read",
+		injectionsHint: "the prompt, files, skills and tools put in unseen",
+		contextUsage: "Usage",
+		contextInjections: "Injections",
+		contextDenied: "The context needs Editor on this session: it holds the agents' prompt and files.",
+		contextLeft: (share: string, left: string) => `${share} used · ${left} free`,
+		wholeWindow: "Show the whole window",
+		fitMap: "Fit to what is used",
+		reserveLine: (tokens: string) => `Striped: ${tokens} kept for the answer. The session compacts before it.`,
+		injectionsLine: (tokens: string) => `${tokens} tokens nobody typed: what every request starts with.`,
+		estimateLine:
+			"The total is the provider's count of the last request. Each part is estimated, about 4 characters a token.",
+		allEstimated: "Estimated, about 4 characters a token: the provider counts it with the first answer.",
+		prompt: "System prompt",
+		memory: "Memory (AGENTS.md)",
+		skills: "Skills",
+		tools: "Tools",
+		user: "Your messages",
+		text: "Agent's text",
+		thinking: "Agent's thinking",
+		calls: "Tool calls",
+		output: "Tool output",
+		summary: "Summaries",
+		showAll: (count: number) => `Show all ${count}`,
+		cameAt: (at: number) => formatTime(at, CLOCK),
+		pieceGone: "It left the context.",
+		pieceHidden: "The provider keeps this thinking hidden: only its size is known.",
 		tickReport: "Report who served",
 		tickArrange: "Order the accounts",
 		noSignIn: "The router signs in to nothing: it uses the accounts signed in to Pi.",

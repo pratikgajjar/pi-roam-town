@@ -1,3 +1,13 @@
+## [0.1.2]
+
+### Added
+
+- `/context`: what fills the context, by kind, each piece to open and read; `/context injections` for what is put in unseen. Also "Show context" in the command menu.
+
+### Fixed
+
+- The browser's first picture no longer waits where Chromium starts slowly.
+
 ## [0.1.1]
 
 ### Fixed

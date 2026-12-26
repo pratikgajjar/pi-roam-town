@@ -19,6 +19,9 @@ import { SessionMark } from "@earendil-works/pi-roam/v1/web/sessions";
 import { composerPart, SessionParts, sidePart, WorkingMark } from "@earendil-works/pi-roam/v1/web/transcript";
 import { AgentPanelView } from "./agent-panel.tsx";
 import { SovaApp } from "./agents-app.tsx";
+import { ContextCommand, ContextCommands, ContextSource } from "./context-command.tsx";
+import { ContextPane, contextRoute, OpenContext } from "./context-pane.ts";
+import { ContextView } from "./context-view.tsx";
 import { AgentsApp } from "./contract.ts";
 import "./look.module.css";
 import { boardRoute } from "./board-route.ts";
@@ -50,11 +53,27 @@ export default defineFacet((_host, self) => {
 	]);
 	self.contribute(CodingRailSections, [{ slot: "body", part: sovaPlugin.id("nav"), order: 5, component: Nav }]);
 	self.contribute(SessionParts, [
+		sidePart({
+			token: ContextPane,
+			title: messages.message("context"),
+			icon: AppsIcon,
+			component: ContextView,
+			route: contextRoute,
+			commands: ContextCommands,
+		}),
 		sidePart({ token: AgentsSide, title: messages.message("agentPanel"), icon: AppsIcon, component: AgentPanelView }),
 	]);
 	// The bar stands over every page, the coding app's too, as Sova's does.
 	self.contribute(HostNeedsSeparateBar, true);
 	composerPart(self, { slot: "footer", part: sovaPlugin.id("serving"), component: ServingChip });
+	composerPart(self, { slot: "footer", part: sovaPlugin.id("context-command"), component: ContextCommand });
+	composerPart(self, {
+		slot: "suggestions",
+		part: sovaPlugin.id("context-list"),
+		trigger: { character: "/", position: "start" },
+		completes: { kind: "text", title: messages.message("contextCommands"), source: ContextSource },
+	});
+	command(self, OpenContext);
 	command(self, NightCommand);
 	command(self, PanelCommand);
 	pageHold(self, Shell);
