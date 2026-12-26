@@ -2,7 +2,7 @@
 
 A San Francisco look for [Pi Roam](https://pi.dev), with a browser you share with your agent and models that keep working when an account doesn't.
 
-![The agent in the browser](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/browser.png)
+![Town in 28 seconds: the agent works in the browser, a person joins in, and the next account answers when one hits its limit](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/demo.gif)
 
 ```sh
 pi-roam plugin install npm:pi-roam-town
@@ -16,8 +16,6 @@ pi-roam plugin install npm:pi-roam-town
 - **Look:** flat pastels, day and night. `n` switches them, `]` hides the agent panel.
 
 Auto uses every signed-in account that offers the model. Order them or turn them off in **System > Models**.
-
-![The Models page](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/models.png)
 
 How Auto decides: [ROUTER.md](ROUTER.md).
 

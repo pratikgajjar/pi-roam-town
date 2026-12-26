@@ -105,8 +105,13 @@ function read(limits: { text: number; elements: number }): PageReading {
 function spot(ref: number): Spot {
 	const each = (globalThis as any).townElements?.[ref];
 	if (!each?.isConnected) return { gone: true };
-	each.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
-	const box = each.getBoundingClientRect();
+	const { innerHeight, innerWidth } = globalThis as any;
+	let box = each.getBoundingClientRect();
+	// In view already: the page stays where the person looks at it.
+	if (box.top < 0 || box.left < 0 || box.bottom > innerHeight || box.right > innerWidth) {
+		each.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+		box = each.getBoundingClientRect();
+	}
 	const x = box.left + box.width / 2;
 	const y = box.top + box.height / 2;
 	const top = each.getRootNode().elementFromPoint(x, y);
@@ -116,7 +121,11 @@ function spot(ref: number): Spot {
 		top.contains(each) ||
 		[...(each.labels ?? [])].some((label: any) => label.contains(top));
 	const name = String(
-		each.getAttribute("aria-label") || each.innerText || each.getAttribute("placeholder") || each.tagName,
+		each.getAttribute("aria-label") ||
+			each.labels?.[0]?.innerText ||
+			each.innerText ||
+			each.getAttribute("placeholder") ||
+			"the page",
 	)
 		.replace(/\s+/g, " ")
 		.trim()

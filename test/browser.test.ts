@@ -64,6 +64,7 @@ it("reads, types, chooses, clicks and follows a new tab", { skip: findChromium()
 		await browsing.step({ kind: "choose", ref: refOf("Size"), option: "Large" });
 		assert.equal((await browsing.step({ kind: "click", ref: refOf("Buy") })).title, "Sold to Karl Large");
 		assert.ok(acts.includes("click Buy"));
+		assert.ok(acts.includes("type in Name"), acts.join());
 		const asked = await browsing.step({ kind: "click", ref: refOf("Ask") });
 		assert.match(asked.notes.join(), /confirm "Sure\?" was answered no/);
 		await assert.rejects(browsing.step({ kind: "click", ref: refOf("Under") }), /covered by "Lid"/);
