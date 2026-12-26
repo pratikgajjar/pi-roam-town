@@ -11,6 +11,14 @@
 	],
 	"license": "MIT",
 	"author": "Pratik Gajjar",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/pratikgajjar/pi-roam-town.git"
+	},
+	"homepage": "https://github.com/pratikgajjar/pi-roam-town",
+	"bugs": {
+		"url": "https://github.com/pratikgajjar/pi-roam-town/issues"
+	},
 	"type": "module",
 	"exports": {
 		"./contract": "./contract.ts"

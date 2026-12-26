@@ -2,7 +2,7 @@
 
 A San Francisco look for [Pi Roam](https://pi.dev), a board that puts the agents that need you first, a **browser** you share with the agent, and **Auto**, one model over the accounts you signed in to.
 
-![A session in Town](docs/session.png)
+![A session in Town](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/session.png)
 
 ## Install
 
@@ -23,7 +23,7 @@ Or **Add plugin** on the Plugins page. Turn it off there and Pi Roam looks as it
 
 Ask the agent to open a page, or add one with **+ New > Browser**. It is a real Chromium on the machine your Pi runs on, live beside the chat: you see where the agent clicks and types, and can click and type yourself.
 
-![The agent in the browser](docs/browser.png)
+![The agent in the browser](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/browser.png)
 
 - **Take over** makes the agent wait: its tools can neither read nor act until you hand it back. Use it to sign in, pay or pass a check.
 - It needs Chrome, Chromium, Brave or Edge on that machine, or the path of one in `CHROME_PATH`. It never uses your own profile.
@@ -35,7 +35,7 @@ Ask the agent to open a page, or add one with **+ New > Browser**. It is a real 
 
 Pick **Auto** (Claude Opus 5.6) or **Auto: Fable** (Claude Fable 5.2) in the model picker. Each message goes to the first of your accounts that offers the model; when one is at its limit, signed out or down, the next takes over. The composer shows which account is used and, for a Claude subscription, what is left of its limits. **System > Models** has the order, and turns accounts on and off.
 
-![The Models page](docs/models.png)
+![The Models page](https://raw.githubusercontent.com/pratikgajjar/pi-roam-town/main/docs/models.png)
 
 Before you use it:
 
@@ -52,6 +52,16 @@ Before you use it:
 npm install --ignore-scripts
 npm run format && npm run check && npm test
 ```
+
+## Release
+
+Set the same version in `package.json` and `plugin.json`, add its heading to `CHANGELOG.md`, commit, then:
+
+```sh
+git tag v0.1.1 && git push origin main v0.1.1
+```
+
+`publish-npm.yml` publishes it to npm and `release.yml` writes the GitHub release.
 
 ## Licence
 
