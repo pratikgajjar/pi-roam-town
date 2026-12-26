@@ -1,3 +1,14 @@
+## [0.1.3]
+
+### Changed
+
+- `/context` is one view: no separate injections. A button copies the system prompt, skills and tools.
+
+### Fixed
+
+- `/context` follows a run while the agent works.
+- A page older than the plugin says so and offers to reload, where `/context` kept loading.
+
 ## [0.1.2]
 
 ### Added

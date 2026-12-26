@@ -20,7 +20,7 @@ import { composerPart, SessionParts, sidePart, WorkingMark } from "@earendil-wor
 import { AgentPanelView } from "./agent-panel.tsx";
 import { SovaApp } from "./agents-app.tsx";
 import { ContextCommand, ContextCommands, ContextSource } from "./context-command.tsx";
-import { ContextPane, contextRoute, OpenContext } from "./context-pane.ts";
+import { ContextPane, OpenContext } from "./context-pane.ts";
 import { ContextView } from "./context-view.tsx";
 import { AgentsApp } from "./contract.ts";
 import "./look.module.css";
@@ -58,7 +58,6 @@ export default defineFacet((_host, self) => {
 			title: messages.message("context"),
 			icon: AppsIcon,
 			component: ContextView,
-			route: contextRoute,
 			commands: ContextCommands,
 		}),
 		sidePart({ token: AgentsSide, title: messages.message("agentPanel"), icon: AppsIcon, component: AgentPanelView }),

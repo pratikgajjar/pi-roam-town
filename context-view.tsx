@@ -1,12 +1,12 @@
 // What a conversation's next request holds: a map of the window in blocks, each kind with its share, and every piece to
-// open and read. Injections are the pieces nobody wrote in the chat: the prompt, the files, the skills, the tools.
+// open, read and copy.
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
 import { type Access, ErrorLine, useAction, useHeld, useMessages, useWorkspace } from "@earendil-works/pi-roam/v1/web";
 import { useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
+import { markOf } from "@earendil-works/pi-roam/v1/web/sessions";
 import type { SidePartProps } from "@earendil-works/pi-roam/v1/web/transcript";
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
-import type { ContextTab } from "./context-pane.ts";
 import { ContextRead, type Report } from "./context-read.ts";
 import { cellsOf, KINDS, type Kind } from "./context-report.ts";
 import styles from "./context-view.module.css";
@@ -16,8 +16,10 @@ const NO_READ = [] as const;
 const MODEL = ["model"] as const;
 const ACTIVITY = ["activity"] as const;
 const CELLS = 200;
-/** A run's steps come in bursts: read once they rest. */
-const SETTLE_MS = 700;
+/** How often it is read again while a run works. */
+const AGAIN_MS = 3_000;
+/** Loading this long means more than a slow start. */
+const LONG_MS = 8_000;
 /** Rows of a kind shown at first: the largest or the newest. */
 const SHOWN = 60;
 
@@ -33,7 +35,8 @@ const COLOR: Record<Kind, string> = {
 	output: "var(--sova-blush)",
 	summary: "color-mix(in srgb, var(--sova-mint), var(--sova-ink) 30%)",
 };
-const HIDDEN: readonly Kind[] = ["prompt", "memory", "skills", "tools"];
+/** What every request starts with, typed by nobody. */
+const UNSEEN: readonly Kind[] = ["prompt", "memory", "skills", "tools"];
 /** Kinds whose pieces are many of one name each: shown by name first. */
 const NAMED: readonly Kind[] = ["calls", "output"];
 
@@ -48,22 +51,33 @@ const short = (tokens: number) =>
 			: `${(tokens / 1_000_000).toFixed(2)}M`;
 const fill = (color: string) => ({ "--fill": color }) as CSSProperties;
 
-export function ContextView({ session, conversation, route }: SidePartProps<ContextTab>) {
+export function ContextView({ session, conversation }: SidePartProps<undefined>) {
 	const { t } = useMessages(messages);
 	const hold = useHeld(ContextRead, { session }, NO_READ);
 	if (hold.kind === "failed") return <ErrorLine text={hold.error} />;
-	if (hold.kind === "loading") return <p className={styles.note}>{t("loading")}</p>;
+	if (hold.kind === "loading") return <Waiting />;
 	const reader = hold.kind === "ready" ? hold.held.can.configure : undefined;
 	if (reader === undefined) return <p className={styles.note}>{t("contextDenied")}</p>;
+	return <Loaded conversation={conversation} key={conversation} reader={reader} session={session} />;
+}
+
+/** Loading; past a while, that the page may be older than the plugin, which only a reload mends. */
+function Waiting() {
+	const { t } = useMessages(messages);
+	const [long, setLong] = useState(false);
+	useEffect(() => {
+		const late = setTimeout(() => setLong(true), LONG_MS);
+		return () => clearTimeout(late);
+	}, []);
 	return (
-		<Loaded
-			conversation={conversation}
-			key={conversation}
-			onTab={(tab) => route.replace(tab)}
-			reader={reader}
-			session={session}
-			tab={route.value}
-		/>
+		<div className={styles.note} data-town-context="waiting">
+			<p>{t(long ? "contextStale" : "loading")}</p>
+			{long ? (
+				<button className={styles.copy} onClick={() => location.reload()} type="button">
+					{t("reloadPage")}
+				</button>
+			) : null}
+		</div>
 	);
 }
 
@@ -71,33 +85,35 @@ function Loaded({
 	session,
 	conversation,
 	reader,
-	tab,
-	onTab,
 }: {
-	readonly session: SidePartProps<ContextTab>["session"];
+	readonly session: SidePartProps<undefined>["session"];
 	readonly conversation: ConversationKey;
 	readonly reader: Reader;
-	readonly tab: ContextTab;
-	readonly onTab: (tab: ContextTab) => void;
 }) {
 	const { t } = useMessages(messages);
 	const { overlap, error } = useAction(reader);
 	const [report, setReport] = useState<Report>();
 	const [opened, setOpened] = useState<Piece>();
 	const work = useWorkspace(session, ACTIVITY);
-	const touched = work.kind === "ready" ? JSON.stringify(work.held.data.activity) : "";
+	const activity = work.kind === "ready" ? work.held.data.activity : undefined;
+	const working = activity !== undefined && markOf({ ...activity, marks: {} }) === "working";
+	// Read at once, again while a run works, one after another, and once more when it ends.
 	useEffect(() => {
-		void touched;
 		let current = true;
-		const soon = setTimeout(async () => {
-			const answer = await overlap((ctx) => reader.report({ conversation }, ctx));
-			if (current && answer.kind === "done") setReport(answer.value);
-		}, SETTLE_MS);
+		let next: ReturnType<typeof setTimeout> | undefined;
+		const read = async () => {
+			if (document.visibilityState === "visible") {
+				const answer = await overlap((ctx) => reader.report({ conversation }, ctx));
+				if (current && answer.kind === "done") setReport(answer.value);
+			}
+			if (current && working) next = setTimeout(() => void read(), AGAIN_MS);
+		};
+		void read();
 		return () => {
 			current = false;
-			clearTimeout(soon);
+			clearTimeout(next);
 		};
-	}, [reader, conversation, overlap, touched]);
+	}, [reader, conversation, overlap, working]);
 
 	const choice = useHeld(ConversationChoice, { session, conversation }, MODEL);
 	const models = useSessionModels(session, "own");
@@ -116,41 +132,26 @@ function Loaded({
 			),
 		[report],
 	);
-	if (report === undefined)
-		return error === undefined ? <p className={styles.note}>{t("loading")}</p> : <ErrorLine text={error} />;
+	if (report === undefined) return error === undefined ? <Waiting /> : <ErrorLine text={error} />;
 	if (opened !== undefined)
 		return (
 			<PieceText conversation={conversation} onBack={() => setOpened(undefined)} piece={opened} reader={reader} />
 		);
-	const shown = tab === "usage" ? byKind : byKind.filter(({ kind }) => HIDDEN.includes(kind));
 	const total = sum(report.pieces);
 	return (
-		<div className={styles.view} data-town-context={tab}>
-			<div className={styles.tabs}>
-				{(["usage", "injections"] as const).map((each) => (
-					<button data-on={each === tab ? "" : undefined} key={each} onClick={() => onTab(each)} type="button">
-						{t(each === "usage" ? "contextUsage" : "contextInjections")}
-					</button>
-				))}
-			</div>
+		<div className={styles.view} data-town-context="">
 			<ErrorLine text={error} />
-			{tab === "usage" ? (
-				<WindowMap byKind={byKind} counted={report.counted} reserve={report.reserve} size={size} total={total} />
-			) : (
-				<div className={styles.lead}>
-					<p>{t("injectionsLine", short(sum(shown.flatMap(({ pieces }) => pieces))))}</p>
-					<Copy
-						label={t("copyAll")}
-						load={(ctx) => reader.copy({ conversation, kinds: [...HIDDEN] }, ctx)}
-						reader={reader}
-					/>
-				</div>
-			)}
-			{shown.map(({ kind, pieces }) => (
+			<WindowMap byKind={byKind} counted={report.counted} reserve={report.reserve} size={size} total={total} />
+			<Copy
+				label={t("copyPrompt")}
+				load={(ctx) => reader.copy({ conversation, kinds: [...UNSEEN] }, ctx)}
+				reader={reader}
+			/>
+			{byKind.map(({ kind, pieces }) => (
 				<KindRow
 					copy={
 						<Copy
-							label={t("copyKind", t(kind))}
+							label={t("copy")}
 							load={(ctx) => reader.copy({ conversation, kinds: [kind] }, ctx)}
 							reader={reader}
 						/>

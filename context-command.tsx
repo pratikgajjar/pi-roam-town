@@ -9,24 +9,23 @@ import {
 	useSessionSide,
 } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { ContextPane, type ContextTab, contextAsked, OpenContext } from "./context-pane.ts";
+import { asksContext, ContextPane, OpenContext } from "./context-pane.ts";
 import { messages } from "./messages.ts";
 
-const COMMANDS = ["context", "context injections"] as const;
+const NAME = "context";
 
 export function ContextSource({ query, where, report }: TextSourceProps) {
 	const { t } = useMessages(messages);
 	const here = where.session !== undefined && where.conversation !== undefined;
-	const usage = t("contextHint");
-	const injections = t("injectionsHint");
+	const hint = t("contextHint");
 	useEffect(() => {
-		const items = COMMANDS.flatMap((label) => {
-			const score = here ? rankLabel(query, label) : 0;
-			const hint = label === "context" ? usage : injections;
-			return score > 0 ? [{ key: label, label, hint, score, insert: `/${label}` }] : [];
+		const score = here ? rankLabel(query, NAME) : 0;
+		report({
+			query,
+			items: score > 0 ? [{ key: NAME, label: NAME, hint, score, insert: `/${NAME}` }] : [],
+			done: true,
 		});
-		report({ query, items, done: true });
-	}, [query, report, here, usage, injections]);
+	}, [query, report, here, hint]);
 	return null;
 }
 
@@ -37,13 +36,13 @@ export function ContextCommand({ where }: ComposerButtonProps) {
 	const mark = useRef<HTMLSpanElement>(null);
 	const taken = useEffectEvent((field: HTMLElement): boolean => {
 		const parts = actions.getValue();
-		const tab = parts.every((part) => typeof part === "string") ? contextAsked(parts.join("")) : undefined;
-		if (tab === undefined || side === undefined || where.conversation === undefined) return false;
+		const asked = parts.every((part) => typeof part === "string") && asksContext(parts.join(""));
+		if (!asked || side === undefined || where.conversation === undefined) return false;
 		field.focus();
 		getSelection()?.selectAllChildren(field);
 		// The field's own editing, as a person clearing it: undo brings the text back.
 		document.execCommand("delete");
-		side.open(ContextPane, tab);
+		side.open(ContextPane);
 		return true;
 	});
 	useEffect(() => {
@@ -74,7 +73,7 @@ export function ContextCommand({ where }: ComposerButtonProps) {
 	return <span hidden ref={mark} />;
 }
 
-export function ContextCommands({ open }: SideCommandsProps<ContextTab>) {
-	useCommand(OpenContext, () => open("usage"));
+export function ContextCommands({ open }: SideCommandsProps<undefined>) {
+	useCommand(OpenContext, () => open());
 	return null;
 }
