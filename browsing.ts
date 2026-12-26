@@ -353,12 +353,13 @@ export class Browsing {
 	}
 
 	async look(first: boolean): Promise<void> {
+		// Counted from when it runs: a slow start is no time spent looking.
+		const chromium = await this.#running();
 		this.#looked = Date.now();
 		clearTimeout(this.#idle);
 		this.#idle = setTimeout(() => {
-			void this.#chromium?.then((chromium) => this.#uncast(chromium)).catch(() => {});
+			void this.#chromium?.then((running) => this.#uncast(running)).catch(() => {});
 		}, LOOK_MS);
-		const chromium = await this.#running();
 		await this.#cast(chromium);
 		if (first && this.#last !== undefined) this.#heard.frame(this.#last);
 	}
