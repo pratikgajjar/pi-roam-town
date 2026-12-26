@@ -8,6 +8,7 @@ import {
 	int,
 	num,
 	obj,
+	oneOf,
 	opt,
 	type PiRoamPrincipal,
 	str,
@@ -32,6 +33,8 @@ const ANSWERS =
 	"Answers the page after it: `{ url, title, text, cut, elements, more, scroll, notes }`; `elements[].ref` is what " +
 	"`click`, `type` and `choose` take, good until the next answer.";
 const Ref = int({ min: 0 });
+/** An image block: a script shows it with `image(…)`. */
+const Picture = obj({ type: oneOf("image"), data: str(), mimeType: str() });
 
 const working = <T>(
 	browser: BrowserId,
@@ -69,18 +72,18 @@ export function browserTools(self: FacetSelf): void {
 			}),
 			defineTool({
 				name: "picture",
-				description: `Takes a picture of what a browser (${FROM}) shows, for what the text doesn't say (a layout, a chart).`,
+				description:
+					`Takes a picture of what a browser (${FROM}) shows, for what the text doesn't say (a layout, a chart). Answers ` +
+					"`{ image, width, height }`: in a script, look at it with `image(answer.image)`.",
 				parameters: obj({ browser: BrowserId }),
-				structuredOutputSchema: obj({ width: int(), height: int() }),
+				structuredOutputSchema: obj({ image: Picture, width: int(), height: int() }),
 				replay: "safe",
 				execute: async ({ browser }, _api, context) => {
 					const { data, width, height } = await working(browser, context, (ref, ctx) => ref.picture(ctx));
+					const image = { type: "image" as const, data, mimeType: "image/jpeg" };
 					return {
-						output: [
-							{ type: "image" as const, data, mimeType: "image/jpeg" },
-							{ type: "text" as const, text: JSON.stringify({ width, height }) },
-						],
-						structuredOutput: { width, height },
+						output: [image, { type: "text" as const, text: JSON.stringify({ width, height }) }],
+						structuredOutput: { image, width, height },
 					};
 				},
 			}),
